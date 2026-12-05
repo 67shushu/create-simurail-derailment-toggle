@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Speed Derailment",
+  "gamerule.simurailSpeedDerailment.description": "Controls whether physics trains derail when exceeding curve or vertical speed limits",
+  "gui.simurail_derail_toggle.button.off": "Speed Derail: OFF",
+  "gui.simurail_derail_toggle.button.on": "Speed Derail: ON",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Speed derailment disabled for this world.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Speed derailment enabled for this world.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator permission required to toggle this."
+}
