@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Speed Offtracking",
+  "gamerule.simurailSpeedDerailment.description": "Rules whether weight-driven ironwains leap off the rails when going too fast on bends or slopes",
+  "gui.simurail_derail_toggle.button.off": "Speed Offtrack: OFF",
+  "gui.simurail_derail_toggle.button.on": "Speed Offtrack: ON",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Speed offtracking switched off for this world.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Speed offtracking switched on for this world.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Overseer leave is needed to switch this."
+}

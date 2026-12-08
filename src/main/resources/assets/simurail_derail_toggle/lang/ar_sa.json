@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail الانحراف عن المسار بالسرعة",
+  "gamerule.simurailSpeedDerailment.description": "يتحكم في خروج القطارات الفيزيائية عن القضبان عند تجاوز حد السرعة في المنعطفات",
+  "gui.simurail_derail_toggle.button.off": "الانحراف بالسرعة: إيقاف",
+  "gui.simurail_derail_toggle.button.on": "الانحراف بالسرعة: تشغيل",
+  "message.simurail_derail_toggle.off": "§a[Simurail] تم تعطيل الانحراف عن المسار بالسرعة لهذا العالم.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] تم تفعيل الانحراف عن المسار بالسرعة لهذا العالم.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] مطلوب صلاحية المشرف لتبديل هذا الخيار."
+}

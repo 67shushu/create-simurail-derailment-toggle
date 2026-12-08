@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Sebességtúllépéses Kisiklás",
+  "gamerule.simurailSpeedDerailment.description": "Szabályozza, hogy a fizikai vonatok kisiklanak-e kanyarban vagy emelkedőn történő gyorshajtáskor",
+  "gui.simurail_derail_toggle.button.off": "Kisiklás: KI",
+  "gui.simurail_derail_toggle.button.on": "Kisiklás: BE",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Sebességtúllépéses kisiklás kikapcsolva ebben a világban.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Sebességtúllépéses kisiklás bekapcsolva ebben a világban.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operátori jogosultság szükséges ennek átkapcsolásához."
+}

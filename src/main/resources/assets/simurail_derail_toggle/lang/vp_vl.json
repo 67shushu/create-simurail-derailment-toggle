@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Spiid Riel-af",
+  "gamerule.simurailSpeedDerailment.description": "Kontroleru of fysika trein fli af riel wen go tu spid in bendo",
+  "gui.simurail_derail_toggle.button.off": "Riel-af: OF",
+  "gui.simurail_derail_toggle.button.on": "Riel-af: ON",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Spiid riel-af ofu fer dis werld.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Spiid riel-af onu fer dis werld.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Nidu operator permishon fer chenj dis."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Derajament per Velocità",
+  "gamerule.simurailSpeedDerailment.description": "Controlla se i treni fisich vann foeura di binari quand che passen el limit de velocità in curva",
+  "gui.simurail_derail_toggle.button.off": "Derajament: NO",
+  "gui.simurail_derail_toggle.button.on": "Derajament: SÌ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Derajament per velocità disativad per quest mond.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Derajament per velocità ativad per quest mond.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Ghe voeur i permess de operadôr per cambià quest."
+}

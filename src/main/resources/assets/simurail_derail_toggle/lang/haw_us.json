@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Pākī Kaʻaahi i ka Wikiwiki",
+  "gamerule.simurailSpeedDerailment.description": "Hoʻomalu inā pākī nā kaʻaahi ma ke alahao ke wikiwiki loa ma nā kihi",
+  "gui.simurail_derail_toggle.button.off": "Pākī Wikiwiki: PAʻA",
+  "gui.simurail_derail_toggle.button.on": "Pākī Wikiwiki: WEHE",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ua pio ka pākī wikiwiki no kēia ao.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ua ʻā ka pākī wikiwiki no kēia ao.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Pono ka ʻae luna hoʻomalu no ka hoʻololi ʻana."
+}

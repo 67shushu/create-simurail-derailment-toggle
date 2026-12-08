@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Kiirusest Rööpalt Maassaminek",
+  "gamerule.simurailSpeedDerailment.description": "Määrab, kas füüsikarongid lähevad kurvides või tõusudel kiiruse ületamisel rööbastelt maha",
+  "gui.simurail_derail_toggle.button.off": "Rööpalt minek: VÄLJAS",
+  "gui.simurail_derail_toggle.button.on": "Rööpalt minek: SEES",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Kiirusest rööpalt mahaminek on selles maailmas keelatud.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Kiirusest rööpalt mahaminek on selles maailmas lubatud.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Selle muutmiseks on vaja operaatori õigusi."
+}

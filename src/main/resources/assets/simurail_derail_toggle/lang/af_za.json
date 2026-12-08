@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Spoedontsporing",
+  "gamerule.simurailSpeedDerailment.description": "Beheer of fisiese treine ontspoor wanneer spoedperke in draaie of hellings oorskry word",
+  "gui.simurail_derail_toggle.button.off": "Spoedontsporing: AF",
+  "gui.simurail_derail_toggle.button.on": "Spoedontsporing: AAN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Spoedontsporing gedeaktiveer vir hierdie wêreld.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Spoedontsporing geaktiveer vir hierdie wêreld.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operateurtoestemming word vereis om dit te wissel."
+}

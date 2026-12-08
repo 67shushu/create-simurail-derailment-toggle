@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Sürətdən Relsdən Çıxma",
+  "gamerule.simurailSpeedDerailment.description": "Fiziki qatarların döngələrdə sürət həddini aşdıqda relsdən çıxıb-çıxmayacağını idarə edir",
+  "gui.simurail_derail_toggle.button.off": "Relsdən Çıxma: BAĞLI",
+  "gui.simurail_derail_toggle.button.on": "Relsdən Çıxma: AÇIQ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Bu dünya üçün sürətdən relsdən çıxma söndürüldü.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Bu dünya üçün sürətdən relsdən çıxma aktiv edildi.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Bunu dəyişmək üçün operator icazəsi tələb olunur."
+}

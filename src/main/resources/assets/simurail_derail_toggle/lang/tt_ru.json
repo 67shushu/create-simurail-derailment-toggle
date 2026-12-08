@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Тизлектән рельстан төшү",
+  "gamerule.simurailSpeedDerailment.description": "Физик поездларның борылышларда тизлек чиген узганда рельстан төшүен контрольдә тота",
+  "gui.simurail_derail_toggle.button.off": "Рельстан төшү: СҮНГӘН",
+  "gui.simurail_derail_toggle.button.on": "Рельстан төшү: КАБЫЗЫЛГАН",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Бу дөнья өчен тизлектән рельстан төшү сүндерелде.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Бу дөнья өчен тизлектән рельстан төшү кабызылды.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Моны үзгәртү өчен оператор хокукы кирәк."
+}

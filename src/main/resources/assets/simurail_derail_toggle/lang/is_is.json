@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Hraðaafsporun",
+  "gamerule.simurailSpeedDerailment.description": "Stýrir hvort eðlisfræðilestir fari út af sporinu þegar farið er yfir hraðamörk í beygjum eða brekkum",
+  "gui.simurail_derail_toggle.button.off": "Afsporun: SLÖKKT",
+  "gui.simurail_derail_toggle.button.on": "Afsporun: KVEIKT",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Hraðaafsporun óvirkjuð fyrir þennan heim.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Hraðaafsporun virkjuð fyrir þennan heim.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Stjórnendaréttindi þarf til að breyta þessu."
+}

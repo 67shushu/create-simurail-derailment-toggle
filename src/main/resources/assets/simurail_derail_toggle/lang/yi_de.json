@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail גיכקייט אַראָפּפֿאַל פֿון רעלסן",
+  "gamerule.simurailSpeedDerailment.description": "קאָנטראָלירט צי פֿיזיק־צוגן פֿאַלן אַראָפּ פֿון די רעלסן ביי צו גרויסער גיכקייט",
+  "gui.simurail_derail_toggle.button.off": "גיכקייט־אַראָפּפֿאַל: אויס",
+  "gui.simurail_derail_toggle.button.on": "גיכקייט־אַראָפּפֿאַל: אָן",
+  "message.simurail_derail_toggle.off": "§a[Simurail] גיכקייט־אַראָפּפֿאַל פֿאַר דער וועלט אויסגעלאָשן.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] גיכקייט־אַראָפּפֿאַל פֿאַר דער וועלט אָנגעצינדן.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] אָפּעראַטאָר־רעכט זענען נייטיק צו טוישן."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Snelheidsontsporing",
+  "gamerule.simurailSpeedDerailment.description": "Bepaalt of fysieke treinen ontsporen bij te hoge snelheid in bochten of hellingen",
+  "gui.simurail_derail_toggle.button.off": "Snelheidsontsporing: UIT",
+  "gui.simurail_derail_toggle.button.on": "Snelheidsontsporing: AAN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Snelheidsontsporing uitgeschakeld voor deze wereld.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Snelheidsontsporing ingeschakeld voor deze wereld.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatorrechten vereist om dit om te schakelen."
+}

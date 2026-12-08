@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Hastighedsafsporing",
+  "gamerule.simurailSpeedDerailment.description": "Styrer om fysiktog afspores, når de overskrider fartgrænser i sving eller på stigninger",
+  "gui.simurail_derail_toggle.button.off": "Afsporing: FRA",
+  "gui.simurail_derail_toggle.button.on": "Afsporing: TIL",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Hastighedsafsporing deaktiveret for denne verden.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Hastighedsafsporing aktiveret for denne verden.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatørtilladelse kræves for at skifte dette."
+}

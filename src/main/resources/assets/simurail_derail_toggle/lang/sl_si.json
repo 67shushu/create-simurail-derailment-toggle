@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Iztirjenje zaradi Hitrosti",
+  "gamerule.simurailSpeedDerailment.description": "Nadzoruje, ali fizikalni vlaki iztirijo ob prekoračitvi hitrosti v ovinkih ali na klancih",
+  "gui.simurail_derail_toggle.button.off": "Iztirjenje: IZK",
+  "gui.simurail_derail_toggle.button.on": "Iztirjenje: VKL",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Iztirjenje zaradi hitrosti onemogočeno za ta svet.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Iztirjenje zaradi hitrosti omogočeno za ta svet.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Za preklop so potrebna dovoljenja operaterja."
+}

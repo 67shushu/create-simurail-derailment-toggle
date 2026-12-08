@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Sepur Anjlok Kacepeten",
+  "gamerule.simurailSpeedDerailment.description": "Ngatur apa sepur fisika bakal anjlok nalika ngluwihi wates kacepeten ing tikungan utawa tanjakan",
+  "gui.simurail_derail_toggle.button.off": "Anjlok Kacepeten: MATI",
+  "gui.simurail_derail_toggle.button.on": "Anjlok Kacepeten: URIP",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Sepur anjlok amarga kacepeten dipateni kanggo jagad iki.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Sepur anjlok amarga kacepeten diuripake kanggo jagad iki.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Butuh ijin operator kanggo ngowahi setelan iki."
+}

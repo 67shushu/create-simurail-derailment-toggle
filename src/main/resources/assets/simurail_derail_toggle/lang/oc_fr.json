@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Desralhament de Velocitat",
+  "gamerule.simurailSpeedDerailment.description": "Contròtla se los trens fisics desralhan en cas d'excès de velocitat en corba o penda",
+  "gui.simurail_derail_toggle.button.off": "Desralhament: NON",
+  "gui.simurail_derail_toggle.button.on": "Desralhament: ÒC",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Desralhament de velocitat desactivat per aqueste mond.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Desralhament de velocitat activat per aqueste mond.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Dreches d'operator necessaris per cambiar aquò."
+}

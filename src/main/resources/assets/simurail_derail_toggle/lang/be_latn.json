@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Sychod z rejek ad chutkasci",
+  "gamerule.simurailSpeedDerailment.description": "Vyznačaje, ci sychodziać fizičnyja ciahniki z rejek pry pieravyšenni chutkasci na pavarotach",
+  "gui.simurail_derail_toggle.button.off": "Sychod: VYKŁ",
+  "gui.simurail_derail_toggle.button.on": "Sychod: UKŁ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Sychod z rejek ad chutkasci adklučany dla hetaha svietu.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Sychod z rejek ad chutkasci ŭklučany dla hetaha svietu.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Dla pieraklučennia patrebny pravy apieratara."
+}

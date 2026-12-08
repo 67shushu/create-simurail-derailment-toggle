@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Gschwindigkeits-Entgleisung",
+  "gamerule.simurailSpeedDerailment.description": "Steiat, ob d'Physik-Züg aus da Schien fliang, wonns in da Kurvn z'schnö san",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entgleisung: AUS",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entgleisung: O",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Entgleisung fia de Wöd ausgschalt.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Entgleisung fia de Wöd eingschalt.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Du brauchst Operator-Rechte zum Umschoidn."
+}

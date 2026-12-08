@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Shodženje iz Relsov",
+  "gamerule.simurailSpeedDerailment.description": "Kontroluje, či fizične vlaky shodęt iz relsov pri prěvyšenju bystrosti na zakrutah",
+  "gui.simurail_derail_toggle.button.off": "Shodženje: VYKL",
+  "gui.simurail_derail_toggle.button.on": "Shodženje: VKL",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Shodženje iz relsov ot bystrosti vyklučeno za sej svět.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Shodženje iz relsov ot bystrosti vklučeno za sej svět.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Potrěbna prava operatora da by prěklučiti to."
+}

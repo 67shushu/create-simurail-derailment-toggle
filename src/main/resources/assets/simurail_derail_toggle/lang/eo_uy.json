@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Rapideca Elreliĝo",
+  "gamerule.simurailSpeedDerailment.description": "Regas ĉu fizikaj trajnoj elreliĝas kiam ili superas rapideclimojn en kurboj aŭ deklivoj",
+  "gui.simurail_derail_toggle.button.off": "Elreliĝo: MALŜALTITA",
+  "gui.simurail_derail_toggle.button.on": "Elreliĝo: ŜALTITA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Rapideca elreliĝo malŝaltita por ĉi tiu mondo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Rapideca elreliĝo ŝaltita por ĉi tiu mondo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Permeso de funkciigisto necesas por ŝanĝi tion."
+}

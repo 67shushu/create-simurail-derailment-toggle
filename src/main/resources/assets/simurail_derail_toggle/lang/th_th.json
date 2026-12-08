@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail รถไฟตกรางเมื่อความเร็วเกิน",
+  "gamerule.simurailSpeedDerailment.description": "ควบคุมว่ารถไฟฟิสิกส์จะตกรางหรือไม่เมื่อขับเร็วเกินกำหนดบนทางโค้งหรือทางลาด",
+  "gui.simurail_derail_toggle.button.off": "ตกรางความเร็ว: ปิด",
+  "gui.simurail_derail_toggle.button.on": "ตกรางความเร็ว: เปิด",
+  "message.simurail_derail_toggle.off": "§a[Simurail] ปิดการตกรางจากความเร็วเกินสำหรับโลกนี้แล้ว",
+  "message.simurail_derail_toggle.on": "§6[Simurail] เปิดการตกรางจากความเร็วเกินสำหรับโลกนี้แล้ว",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] ต้องมีสิทธิ์ผู้ดูแลระบบเพื่อสลับการตั้งค่านี้"
+}

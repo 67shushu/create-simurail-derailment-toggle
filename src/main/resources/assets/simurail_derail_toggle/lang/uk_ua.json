@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Схід із рейок через швидкість",
+  "gamerule.simurailSpeedDerailment.description": "Визначає, чи сходять фізичні потяги з рейок при перевищенні швидкості на поворотах або схилах",
+  "gui.simurail_derail_toggle.button.off": "Схід від швидкості: ВИМК",
+  "gui.simurail_derail_toggle.button.on": "Схід від швидкості: УВІМК",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Схід із рейок через швидкість вимкнено для цього світу.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Схід із рейок через швидкість увімкнено для цього світу.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Для перемикання потрібні права оператора."
+}

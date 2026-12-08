@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Swiftness Derailment",
+  "gamerule.simurailSpeedDerailment.description": "Governs whether thy iron steeds forsake their rails upon exceeding swiftness on bends or slopes",
+  "gui.simurail_derail_toggle.button.off": "Swift Derail: NAY",
+  "gui.simurail_derail_toggle.button.on": "Swift Derail: YEA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Swiftness derailment is banished from this realm.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Swiftness derailment is restored unto this realm.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Thou must hold sovereign authority (OP) to alter this decree."
+}

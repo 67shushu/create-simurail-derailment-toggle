@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail 列車超速脫軌判定",
+  "gamerule.simurailSpeedDerailment.description": "控制物理化列車在彎道或坡道超速時是否飛出軌道",
+  "gui.simurail_derail_toggle.button.off": "列車超速脫軌: 關",
+  "gui.simurail_derail_toggle.button.on": "列車超速脫軌: 開",
+  "message.simurail_derail_toggle.off": "§a[Simurail] 已關閉列車超速脫軌判定（目前存檔不再超速飛出軌道）",
+  "message.simurail_derail_toggle.on": "§6[Simurail] 已開啟列車超速脫軌判定（恢復原版物理脫軌）",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] 需要管理員權限才能切換此項"
+}

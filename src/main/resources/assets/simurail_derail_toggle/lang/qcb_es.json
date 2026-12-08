@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Descarrilamientu por Velocidá",
+  "gamerule.simurailSpeedDerailment.description": "Controla si los trenes físicos descarrilan al pasar el llímite de velocidá en curvas o cuestas",
+  "gui.simurail_derail_toggle.button.off": "Descarrilu: NON",
+  "gui.simurail_derail_toggle.button.on": "Descarrilu: SÍ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Descarrilamientu por velocidá desactiváu pa esti mundu.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Descarrilamientu por velocidá activáu pa esti mundu.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Faltan permisos d'operador pa cambiar estu."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Deragliamento per Velocità",
+  "gamerule.simurailSpeedDerailment.description": "Controlla se i treni fisici deragliano quando superano i limiti di velocità in curva o pendenza",
+  "gui.simurail_derail_toggle.button.off": "Deragliamento: NO",
+  "gui.simurail_derail_toggle.button.on": "Deragliamento: SÌ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Deragliamento per velocità disattivato per questo mondo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Deragliamento per velocità attivato per questo mondo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] È necessario il permesso di operatore per cambiare questa opzione."
+}

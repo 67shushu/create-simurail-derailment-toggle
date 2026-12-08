@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Deviatio Celeritatis",
+  "gamerule.simurailSpeedDerailment.description": "Regit utrum hamaxostichi physici e ferrivia excidant cum nimia celeritate in flexibus currant",
+  "gui.simurail_derail_toggle.button.off": "Deviatio: INACT",
+  "gui.simurail_derail_toggle.button.on": "Deviatio: ACT",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Deviatio celeritatis huic mundo interdicta est.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Deviatio celeritatis huic mundo permissa est.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Auctoritas moderatoris requiritur ad hoc mutandum."
+}

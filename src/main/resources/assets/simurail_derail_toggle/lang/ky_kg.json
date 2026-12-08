@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Ылдамдыктан рельстен чыгуу",
+  "gamerule.simurailSpeedDerailment.description": "Физикалык поезддер бурулуштарда ылдамдык чегинен ашканда рельстен чыгаарын башкарат",
+  "gui.simurail_derail_toggle.button.off": "Рельстен чыгуу: ӨЧҮК",
+  "gui.simurail_derail_toggle.button.on": "Рельстен чыгуу: КҮЙҮК",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Бул дүйнө үчүн ылдамдыктан рельстен чыгуу өчүрүлдү.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Бул дүйнө үчүн ылдамдыктан рельстен чыгуу күйгүзүлдү.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Муну которуу үчүн оператор уруксаты талап кылынат."
+}

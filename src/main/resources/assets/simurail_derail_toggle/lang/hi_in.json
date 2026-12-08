@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail गति से पटरी से उतरना",
+  "gamerule.simurailSpeedDerailment.description": "नियंत्रित करता है कि मोड़ या ढलान पर गति सीमा पार करने पर भौतिक ट्रेनें पटरी से उतरें या नहीं",
+  "gui.simurail_derail_toggle.button.off": "गति डिरेल: बंद",
+  "gui.simurail_derail_toggle.button.on": "गति डिरेल: चालू",
+  "message.simurail_derail_toggle.off": "§a[Simurail] इस दुनिया के लिए गति से पटरी से उतरना बंद कर दिया गया है।",
+  "message.simurail_derail_toggle.on": "§6[Simurail] इस दुनिया के लिए गति से पटरी से उतरना चालू कर दिया गया है।",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] इसे बदलने के लिए ऑपरेटर अनुमति आवश्यक है।"
+}

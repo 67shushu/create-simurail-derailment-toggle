@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Схід із шинів через швидкість",
+  "gamerule.simurailSpeedDerailment.description": "Керує тим, ци сходять фізічні поїзди з шинів при перевищенню швидкости на скрутах",
+  "gui.simurail_derail_toggle.button.off": "Схід: ВИМК",
+  "gui.simurail_derail_toggle.button.on": "Схід: ВКЛ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Схід через швидкість вимкнено для сього світа.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Схід через швидкість увімкнено для сього світа.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Треба прав оператора, шоб се перемкнути."
+}

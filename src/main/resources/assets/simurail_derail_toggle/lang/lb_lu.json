@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Vitesse-Entgleisung",
+  "gamerule.simurailSpeedDerailment.description": "Steiert ob Physik-Zich bei ze héijem Tempo a Kéieren oder Steigungen entgleisen",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entgleisung: AUS",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entgleisung: UN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Vitesse-Entgleisung fir dës Welt ausgeschalt.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Vitesse-Entgleisung fir dës Welt ageschalt.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Rechter néideg fir ze wiesselen."
+}

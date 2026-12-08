@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Iron Horse Flyin' Off Rails",
+  "gamerule.simurailSpeedDerailment.description": "Decides if yer iron contraptions fly off the timber when sailin' too fast around bends",
+  "gui.simurail_derail_toggle.button.off": "Off-Rail Flyin': NAY",
+  "gui.simurail_derail_toggle.button.on": "Off-Rail Flyin': AYE",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Keep them iron beasts glued to the rails in these waters!",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Watch out matey! Speedin' trains can leap off the tracks now!",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Ye need Captain's orders (OP) to flip this switch, scallywag!"
+}

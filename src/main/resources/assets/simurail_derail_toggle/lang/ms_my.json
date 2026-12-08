@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tergelincir Kelajuan",
+  "gamerule.simurailSpeedDerailment.description": "Mengawal sama ada kereta api fizik tergelincir apabila melebihi had laju di selekoh atau cerun",
+  "gui.simurail_derail_toggle.button.off": "Tergelincir Laju: MATI",
+  "gui.simurail_derail_toggle.button.on": "Tergelincir Laju: HIDUP",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tergelincir kelajuan dimatikan untuk dunia ini.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tergelincir kelajuan dihidupkan untuk dunia ini.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Kebenaran pengendali diperlukan untuk menogol ini."
+}

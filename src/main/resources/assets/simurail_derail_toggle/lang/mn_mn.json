@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Хурднаас замаас гарах",
+  "gamerule.simurailSpeedDerailment.description": "Физик галт тэрэг эргэлт ба өгсүүрт хурд хэтрүүлэхэд замаас гарах эсэхийг удирдана",
+  "gui.simurail_derail_toggle.button.off": "Замаас гарах: УНТРААХ",
+  "gui.simurail_derail_toggle.button.on": "Замаас гарах: АСААХ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Энэ ертөнцөд хурднаас замаас гарахыг унтраалаа.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Энэ ертөнцөд хурднаас замаас гарахыг асаалаа.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Үүнийг солихын тулд операторын эрх шаардлагатай."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail 열차 과속 탈선",
+  "gamerule.simurailSpeedDerailment.description": "물리 열차가 곡선이나 경사로에서 제한 속도를 초과할 때 탈선할지 여부를 제어합니다",
+  "gui.simurail_derail_toggle.button.off": "과속 탈선: 꺼짐",
+  "gui.simurail_derail_toggle.button.on": "과속 탈선: 켜짐",
+  "message.simurail_derail_toggle.off": "§a[Simurail] 이 월드에서 과속 탈선을 비활성화했습니다.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] 이 월드에서 과속 탈선을 활성화했습니다.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] 이 설정을 전환하려면 관리자 권한이 필요합니다."
+}

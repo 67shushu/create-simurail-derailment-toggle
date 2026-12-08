@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Anjlok Kecepatan",
+  "gamerule.simurailSpeedDerailment.description": "Mengatur apakah kereta fisika akan anjlok saat melebihi batas kecepatan di tikungan atau tanjakan",
+  "gui.simurail_derail_toggle.button.off": "Anjlok Kecepatan: MATI",
+  "gui.simurail_derail_toggle.button.on": "Anjlok Kecepatan: NYALA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Anjlok akibat kecepatan berlebih dinonaktifkan untuk dunia ini.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Anjlok akibat kecepatan berlebih diaktifkan untuk dunia ini.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Diperlukan izin operator untuk mengubah pengaturan ini."
+}

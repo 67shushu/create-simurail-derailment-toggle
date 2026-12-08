@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Zoomy Trainz Go Boom",
+  "gamerule.simurailSpeedDerailment.description": "Decidez if zoomy physics choo-chooz fly off da trackz wen goin super fast",
+  "gui.simurail_derail_toggle.button.off": "Zoomy Derail: NOPE",
+  "gui.simurail_derail_toggle.button.on": "Zoomy Derail: YEP",
+  "message.simurail_derail_toggle.off": "§a[Simurail] No more flyin choo-chooz! Safe zoomiez enabled!",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Watch out kitteh! Choo-chooz can fly off railz again!",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] U needz Big Boss cat powerz (OP) to push dis button!"
+}

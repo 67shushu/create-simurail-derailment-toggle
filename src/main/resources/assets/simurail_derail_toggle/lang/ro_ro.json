@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Deraiere din Viteză",
+  "gamerule.simurailSpeedDerailment.description": "Controlează dacă trenurile fizice deraiază la depășirea limitei de viteză în curbe sau pante",
+  "gui.simurail_derail_toggle.button.off": "Deraiere: OPRIT",
+  "gui.simurail_derail_toggle.button.on": "Deraiere: PORNIT",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Deraierea din viteză a fost dezactivată pentru această lume.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Deraierea din viteză a fost activată pentru această lume.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Este necesară permisiunea de operator pentru a schimba asta."
+}

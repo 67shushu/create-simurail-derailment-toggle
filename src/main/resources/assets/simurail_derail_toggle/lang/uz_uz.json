@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tezlikdan Relsdan Chiqish",
+  "gamerule.simurailSpeedDerailment.description": "Fizik poyezdlar burilishlarda tezlik chegarasidan oshganda relsdan chiqishini boshqaradi",
+  "gui.simurail_derail_toggle.button.off": "Relsdan Chiqish: O'CHIQ",
+  "gui.simurail_derail_toggle.button.on": "Relsdan Chiqish: YONIQ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ushbu dunyo uchun tezlikdan relsdan chiqish o'chirildi.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ushbu dunyo uchun tezlikdan relsdan chiqish yoqildi.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Buni o'zgartirish uchun operator ruxsati kerak."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Descarrilamento por Velocidade",
+  "gamerule.simurailSpeedDerailment.description": "Controla se os comboios físicos descarrilam ao exceder os limites de velocidade em curvas ou rampas",
+  "gui.simurail_derail_toggle.button.off": "Descarrilar: NÃO",
+  "gui.simurail_derail_toggle.button.on": "Descarrilar: SIM",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Descarrilamento por velocidade desativado neste mundo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Descarrilamento por velocidade ativado neste mundo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] É necessária permissão de operador para alternar isto."
+}

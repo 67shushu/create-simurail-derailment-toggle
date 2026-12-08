@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Mgbanahụ Ụzọ Ụgbọ Oloko nke Ọsọ",
+  "gamerule.simurailSpeedDerailment.description": "Na-achịkwa ma ụgbọ oloko physics ga-esi n'okporo ígwè pụọ ma ọ bụrụ na ha agafe oke ọsọ",
+  "gui.simurail_derail_toggle.button.off": "Mgbanahụ Ọsọ: GBANYỤỌ",
+  "gui.simurail_derail_toggle.button.on": "Mgbanahụ Ọsọ: GBANYE",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Agbanyụọla mgbanahụ ụzọ ọsọ maka ụwa a.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Agbanyela mgbanahụ ụzọ ọsọ maka ụwa a.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Ikike onye nchịkwa dị mkpa iji gbanwee nke a."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail ವೇಗ ಹಳಿತಪ್ಪುವಿಕೆ",
+  "gamerule.simurailSpeedDerailment.description": "ತಿರುವುಗಳಲ್ಲಿ ವೇಗದ ಮಿತಿಯನ್ನು ಮೀರಿದಾಗ ಭೌತಶಾಸ್ತ್ರದ ರೈಲುಗಳು ಹಳಿತಪ್ಪುತ್ತವೆಯೇ ಎಂಬುದನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ",
+  "gui.simurail_derail_toggle.button.off": "ವೇಗ ಹಳಿತಪ್ಪು: ಆಫ್",
+  "gui.simurail_derail_toggle.button.on": "ವೇಗ ಹಳಿತಪ್ಪು: ಆನ್",
+  "message.simurail_derail_toggle.off": "§a[Simurail] ಈ ಜಗತ್ತಿಗೆ ವೇಗದ ಹಳಿತಪ್ಪುವಿಕೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] ಈ ಜಗತ್ತಿಗೆ ವೇಗದ ಹಳಿತಪ್ಪುವಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] ಇದನ್ನು ಬದಲಾಯಿಸಲು ಆಪರೇಟರ್ ಅನುಮತಿ ಅಗತ್ಯವಿದೆ."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Gschwindischgeeds-Entgleisung",
+  "gamerule.simurailSpeedDerailment.description": "Steiert, ob de Physik-Ziesche bein Rason in de Gurve ausn Gleis flischen",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entgleisung: AUS",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entgleisung: AN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Entgleisung for disse Weld ausgemachd.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Entgleisung for disse Weld angemachd.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Rechde niedisch zum Umschaldn."
+}

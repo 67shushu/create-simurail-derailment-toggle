@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Wykolyjyni ôd Szybkości",
+  "gamerule.simurailSpeedDerailment.description": "Ôkryślo, eli fizyczne cugi wykolyjajōm sie przi za wielkij szybkości na zakryntach",
+  "gui.simurail_derail_toggle.button.off": "Wykolyjyni: WYŁ",
+  "gui.simurail_derail_toggle.button.on": "Wykolyjyni: WŁ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Wykolyjyni ôd szybkości wyłōnczōne do tego świata.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Wykolyjyni ôd szybkości włōnczōne do tego świata.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Trzeba praw ôperatora, coby to przestawić."
+}

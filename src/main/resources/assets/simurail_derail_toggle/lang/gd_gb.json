@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Cur far Rèilichean le Astar",
+  "gamerule.simurailSpeedDerailment.description": "A' cumail smachd air an tig trèanaichean fiosaig far nan rèilichean nuair a thèid iad ro luath",
+  "gui.simurail_derail_toggle.button.off": "Far Rèilichean: DHETH",
+  "gui.simurail_derail_toggle.button.on": "Far Rèilichean: AIR",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Chaidh cur far rèilichean le astar a chur dheth airson an t-saoghail seo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Chaidh cur far rèilichean le astar a chur air airson an t-saoghail seo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Feumar cead gnìomhaiche gus seo atharrachadh."
+}

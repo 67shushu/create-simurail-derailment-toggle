@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Արագության ռելսերից դուրս գալ",
+  "gamerule.simurailSpeedDerailment.description": "Կառավարում է՝ արդյոք ֆիզիկական գնացքները դուրս են գալիս ռելսերից շրջադարձերում արագությունը գերազանցելիս",
+  "gui.simurail_derail_toggle.button.off": "Արագ. դուրսգալ: ԱՆՋ",
+  "gui.simurail_derail_toggle.button.on": "Արագ. դուրսգալ: ՄԻԱՑ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Արագության պատճառով ռելսերից դուրս գալն անջատված է այս աշխարհի համար:",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Արագության պատճառով ռելսերից դուրս գալը միացված է այս աշխարհի համար:",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Սա փոխելու համար անհրաժեշտ է օպերատորի իրավունք:"
+}

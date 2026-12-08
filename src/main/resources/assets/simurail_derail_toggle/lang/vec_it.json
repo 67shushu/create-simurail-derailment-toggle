@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Derajamento par Vełosità",
+  "gamerule.simurailSpeedDerailment.description": "Controła se i treni fìxisi i va fora dei binari co i pasa el łìmite de vełosità in curva o sałita",
+  "gui.simurail_derail_toggle.button.off": "Derajamento: NO",
+  "gui.simurail_derail_toggle.button.on": "Derajamento: SÌ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Derajamento par vełosità dixativà par sto mondo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Derajamento par vełosità ativà par sto mondo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Serve el parmesso de operadore par canbiare sta roba."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Дерайлиране от Скорост",
+  "gamerule.simurailSpeedDerailment.description": "Управлява дали физичните влакове дерайлират при превишаване на скоростта в завои или наклони",
+  "gui.simurail_derail_toggle.button.off": "Дерайлиране: ИЗКЛ",
+  "gui.simurail_derail_toggle.button.on": "Дерайлиране: ВКЛ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Дерайлирането от скорост е изключено за този свят.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Дерайлирането от скорост е включено за този свят.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Нужни са права на оператор за превключване."
+}

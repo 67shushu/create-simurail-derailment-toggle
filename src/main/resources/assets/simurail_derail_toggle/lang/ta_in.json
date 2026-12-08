@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail வேக தடம் புரளல்",
+  "gamerule.simurailSpeedDerailment.description": "வளைவுகளில் வேக வரம்பை மீறும்போது இயற்பியல் ரயில்கள் தடம் புரளுமா என்பதைக் கட்டுப்படுத்துகிறது",
+  "gui.simurail_derail_toggle.button.off": "வேக தடம் புரளல்: நிறுத்து",
+  "gui.simurail_derail_toggle.button.on": "வேக தடம் புரளல்: இயக்கு",
+  "message.simurail_derail_toggle.off": "§a[Simurail] இந்த உலகத்திற்கு வேக தடம் புரளல் முடக்கப்பட்டது.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] இந்த உலகத்திற்கு வேக தடம் புரளல் இயக்கப்பட்டது.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] இதை மாற்ற ஆபரேட்டர் அனுமதி தேவை."
+}

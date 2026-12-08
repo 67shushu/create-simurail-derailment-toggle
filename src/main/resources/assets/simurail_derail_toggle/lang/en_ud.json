@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "ʇuǝɯꞁᴉɐɹǝᗡ pǝǝdS ꞁᴉɐɹnɯᴉS",
+  "gamerule.simurailSpeedDerailment.description": "sʇᴉɯᴉꞁ pǝǝds ꞁɐɔᴉʇɹǝʌ ɹo ǝʌɹnɔ ᵷuᴉpǝǝɔxǝ uǝɥʍ ꞁᴉɐɹǝp suᴉɐɹʇ sɔᴉsʎɥd ɹǝɥʇǝɥʍ sꞁoɹʇuoƆ",
+  "gui.simurail_derail_toggle.button.off": "ℲℲO :ꞁᴉɐɹǝᗡ pǝǝdS",
+  "gui.simurail_derail_toggle.button.on": "NO :ꞁᴉɐɹǝᗡ pǝǝdS",
+  "message.simurail_derail_toggle.off": "§a˙pꞁɹoʍ sᴉɥʇ ɹoɟ pǝꞁqɐsᴉp ʇuǝɯꞁᴉɐɹǝp pǝǝdS [ꞁᴉɐɹnɯᴉS]",
+  "message.simurail_derail_toggle.on": "§6˙pꞁɹoʍ sᴉɥʇ ɹoɟ pǝꞁqɐuǝ ʇuǝɯꞁᴉɐɹǝp pǝǝdS [ꞁᴉɐɹnɯᴉS]",
+  "message.simurail_derail_toggle.no_perm": "§c˙sᴉɥʇ ǝꞁᵷᵷoʇ oʇ pǝɹᴉnbǝɹ uoᴉssᴉɯɹǝd ɹoʇɐɹǝdO [ꞁᴉɐɹnɯᴉS]"
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Pagkadiskaril sa Bilis",
+  "gamerule.simurailSpeedDerailment.description": "Kumokontrol kung madidiskaril ang mga physics train kapag lumampas sa limitasyon ng bilis sa kurbada o rampa",
+  "gui.simurail_derail_toggle.button.off": "Diskaril sa Bilis: OFF",
+  "gui.simurail_derail_toggle.button.on": "Diskaril sa Bilis: ON",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Na-disable ang pagkadiskaril sa bilis para sa mundong ito.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Na-enable ang pagkadiskaril sa bilis para sa mundong ito.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Kailangan ng pahintulot ng operator upang baguhin ito."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Dérailment d'Vitèsse",
+  "gamerule.simurailSpeedDerailment.description": "Contrôle si lès trains d'fisique dérailent cant i vont trop vite dans lès virages",
+  "gui.simurail_derail_toggle.button.off": "Dérailment: NENNI",
+  "gui.simurail_derail_toggle.button.on": "Dérailment: OUI",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Dérailment d'vitèsse désactivé pou c't monde.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Dérailment d'vitèsse activé pou c't monde.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Faut lès draits d'opérateur pou changer ça."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Hızdan Raydan Çıkma",
+  "gamerule.simurailSpeedDerailment.description": "Fiziksel trenlerin viraj veya eğimlerde hız sınırını aştığında raydan çıkıp çıkmayacağını kontrol eder",
+  "gui.simurail_derail_toggle.button.off": "Hız Raydan Çıkma: KAPALI",
+  "gui.simurail_derail_toggle.button.on": "Hız Raydan Çıkma: AÇIK",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Bu dünya için hız kaynaklı raydan çıkma kapatıldı.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Bu dünya için hız kaynaklı raydan çıkma açıldı.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Bunu değiştirmek için operatör yetkisi gerekir."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Dalja nga Shinat prej Shpejtësisë",
+  "gamerule.simurailSpeedDerailment.description": "Kontrollon nëse trenat fizikë dalin nga shinat kur tejkalojnë shpejtësinë në kthesa ose pjerrësi",
+  "gui.simurail_derail_toggle.button.off": "Dalje Shpejtësie: JO",
+  "gui.simurail_derail_toggle.button.on": "Dalje Shpejtësie: PO",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Dalja nga shinat prej shpejtësisë u çaktivizua për këtë botë.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Dalja nga shinat prej shpejtësisë u aktivizua për këtë botë.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Kërkohet leje operatori për ta ndryshuar këtë."
+}

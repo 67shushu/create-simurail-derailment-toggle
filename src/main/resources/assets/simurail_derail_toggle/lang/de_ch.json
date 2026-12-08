@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Gschwindigkeits-Entgleisig",
+  "gamerule.simurailSpeedDerailment.description": "Stüüret, öb Physik-Züg bi z höchem Tempo i Kurve oder Stiigige entgleised",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entgleisig: US",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entgleisig: I",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Entgleisig für die Wält deaktiviert.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Entgleisig für die Wält aktiviert.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Rächt nötig zum Umschalte."
+}

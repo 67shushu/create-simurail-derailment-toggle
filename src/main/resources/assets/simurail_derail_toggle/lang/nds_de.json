@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tempo-Utgleisen",
+  "gamerule.simurailSpeedDerailment.description": "Stüürt, wat Physik-Töög bi to groot Tempo in Kurven vun de Schienen fleegt",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Utgleisen: UT",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Utgleisen: AN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Utgleisen för düsse Welt utschalt.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Utgleisen för düsse Welt anschalt.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Rechten nödig för to wesseln."
+}

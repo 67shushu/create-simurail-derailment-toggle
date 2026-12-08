@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Faasje-Untspoaring",
+  "gamerule.simurailSpeedDerailment.description": "Bepaalt oft fysike treinen út 'e rails fleane by te hege faasje yn bochten of hellingen",
+  "gui.simurail_derail_toggle.button.off": "Faasje-ûntspoaring: UT",
+  "gui.simurail_derail_toggle.button.on": "Faasje-ûntspoaring: OAN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Faasje-ûntspoaring útskeakele foar dizze wrâld.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Faasje-ûntspoaring ynskeakele foar dizze wrâld.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatorrjochten nedich om dit te wizigjen."
+}

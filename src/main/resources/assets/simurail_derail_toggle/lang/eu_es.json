@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Abiaduragatiko Errailetik Irtetea",
+  "gamerule.simurailSpeedDerailment.description": "Tren fisikoak bihurgune edo maldetan abiadura-muga gainditzean errailetik irteten diren kontrolatzen du",
+  "gui.simurail_derail_toggle.button.off": "Errail-irtetea: EZ",
+  "gui.simurail_derail_toggle.button.on": "Errail-irtetea: BAI",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Abiaduragatiko errailetik irtetea desgaitu da mundu honetan.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Abiaduragatiko errailetik irtetea gaitu da mundu honetan.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operadore-baimena behar da hau aldatzeko."
+}

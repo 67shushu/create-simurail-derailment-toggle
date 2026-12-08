@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Rapidesala Derelo",
+  "gamerule.simurailSpeedDerailment.description": "Kontrolas kad fizikala treni derelas kande superiras rapideso-limiti en kurvi o inklinaji",
+  "gui.simurail_derail_toggle.button.off": "Derelo: NE-AKTIVA",
+  "gui.simurail_derail_toggle.button.on": "Derelo: AKTIVA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Rapidesala derelo desaktivesis por ica mondo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Rapidesala derelo aktivesis por ica mondo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Permiso di operacero bezonesas por chanjar ico."
+}

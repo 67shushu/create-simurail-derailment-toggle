@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Түргэн сырыыттан рельстэн тахсыы",
+  "gamerule.simurailSpeedDerailment.description": "Физическэй пуойастар эргииргэ түргэннэрин аһардахтарына рельстэн тахсалларын салайар",
+  "gui.simurail_derail_toggle.button.off": "Тахсыы: АРАҔЫСТА",
+  "gui.simurail_derail_toggle.button.on": "Тахсыы: ХОЛБОННО",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Бу аан дойдуга түргэнтэн рельстэн тахсыы араарылынна.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Бу аан дойдуга түргэнтэн рельстэн тахсыы холбонно.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Маны уларытарга оператор бырааба ирдэнэр."
+}

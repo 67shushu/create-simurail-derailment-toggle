@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Gschwindigkeids-Entgleisung",
+  "gamerule.simurailSpeedDerailment.description": "Steiert, ob Physik-Züch bei z'hohem Tempo in Kurvn rausfliegn",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entgleisung: AUS",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entgleisung: OO",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Entgleisung für die Weld ausgschalt.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Entgleisung für die Weld eigschalt.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Rechte nödig zum Umschaldn."
+}

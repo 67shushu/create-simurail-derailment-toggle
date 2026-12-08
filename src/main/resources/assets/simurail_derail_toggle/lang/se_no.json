@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Leahturuovddan",
+  "gamerule.simurailSpeedDerailment.description": "Stivre jos fysihkkatogat mannet eret ruovdegeainnus go mannet menddo jođánit",
+  "gui.simurail_derail_toggle.button.off": "Ruovdečiehka: EREN",
+  "gui.simurail_derail_toggle.button.on": "Ruovdečiehka: ALA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Leahturuovddan lea jáddaduvvon dán máilbmái.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Leahturuovddan lea cahkkehuvvon dán máilbmái.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operáhtorvuoigatvuođat gáibiduvvojit dán rievdadit."
+}

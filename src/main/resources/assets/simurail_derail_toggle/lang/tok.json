@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail tawa weka tan tomo tawa",
+  "gamerule.simurailSpeedDerailment.description": "tomo tawa kiwen li tawa wawa lon sike la ni li ken weka ala weka tan nasin",
+  "gui.simurail_derail_toggle.button.off": "weka tan nasin: ALA",
+  "gui.simurail_derail_toggle.button.on": "weka tan nasin: LON",
+  "message.simurail_derail_toggle.off": "§a[Simurail] tomo tawa li weka ala tan nasin lon ma ni.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] tomo tawa li ken weka tan nasin lon ma ni.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] sina wile e ken lawa tawa ante ni."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Yíyọ Kúrò lójú Irin nípa Eré",
+  "gamerule.simurailSpeedDerailment.description": "Ṣàkóso bóyá àwọn ọkọ̀ ojú-irin á yọ kúrò lójú irin tí wọ́n bá sáré jù ní kọ̀rọ̀",
+  "gui.simurail_derail_toggle.button.off": "Yíyọ Eré: PA",
+  "gui.simurail_derail_toggle.button.on": "Yíyọ Eré: TAN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] A ti pa yíyọ kúrò lójú irin fún ayé yìí.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] A ti tan yíyọ kúrò lójú irin fún ayé yìí.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Àṣẹ olùṣàkóso ni a nílò láti yí èyí padà."
+}

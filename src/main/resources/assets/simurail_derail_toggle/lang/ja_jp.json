@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail 列車速度超過脱線",
+  "gamerule.simurailSpeedDerailment.description": "物理演算列車がカーブや勾配で制限速度を超えた際に脱線するかどうかを制御します",
+  "gui.simurail_derail_toggle.button.off": "速度脱線: オフ",
+  "gui.simurail_derail_toggle.button.on": "速度脱線: オン",
+  "message.simurail_derail_toggle.off": "§a[Simurail] このワールドでの速度超過による脱線を無効にしました。",
+  "message.simurail_derail_toggle.on": "§6[Simurail] このワールドでの速度超過による脱線を有効にしました。",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] この設定を切り替えるにはオペレーター権限が必要です。"
+}

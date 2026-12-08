@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail სიჩქარით რელსებიდან გადასვლა",
+  "gamerule.simurailSpeedDerailment.description": "აკონტროლებს, გადავლენ თუ არა ფიზიკური მატარებლები რელსებიდან მოსახვევში სიჩქარის გადაჭარბებისას",
+  "gui.simurail_derail_toggle.button.off": "გადასვლა: გამორთ",
+  "gui.simurail_derail_toggle.button.on": "გადასვლა: ჩართ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] სიჩქარით რელსებიდან გადასვლა გამორთულია ამ სამყაროსთვის.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] სიჩქარით რელსებიდან გადასვლა ჩართულია ამ სამყაროსთვის.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] ამის შესაცვლელად საჭიროა ოპერატორის უფლება."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Sutydadgu'e",
+  "gamerule.simurailSpeedDerailment.description": "jitro le du'u lo saske trene cu klama lo na'e trene pluta kei ca lo nu dukse sutra",
+  "gui.simurail_derail_toggle.button.off": "Sutydadgu'e: TOLSA'A",
+  "gui.simurail_derail_toggle.button.on": "Sutydadgu'e: SA'A",
+  "message.simurail_derail_toggle.off": "§a[Simurail] lo sutydadgu'e cu se fanta fi ti poi munje",
+  "message.simurail_derail_toggle.on": "§6[Simurail] lo sutydadgu'e cu se curmi fi ti poi munje",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] nitcu lo jatna jaspu tezu'e lo nu galfi ti"
+}

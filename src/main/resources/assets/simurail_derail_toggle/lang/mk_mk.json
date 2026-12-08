@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Излетување поради Брзина",
+  "gamerule.simurailSpeedDerailment.description": "Контролира дали физичките возови излетуваат од шините при преголема брзина во свиоци",
+  "gui.simurail_derail_toggle.button.off": "Излетување: ИСКЛ",
+  "gui.simurail_derail_toggle.button.on": "Излетување: ВКЛ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Излетувањето поради брзина е исклучено за овој свет.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Излетувањето поради брзина е вклучено за овој свет.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Потребна е дозвола од оператор за промена на ова."
+}

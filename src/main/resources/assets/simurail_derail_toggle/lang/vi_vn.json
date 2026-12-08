@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Trật Bánh Quá Tốc",
+  "gamerule.simurailSpeedDerailment.description": "Điều khiển việc tàu vật lý có bị trật bánh khi vượt quá giới hạn tốc độ ở khúc cua hoặc dốc hay không",
+  "gui.simurail_derail_toggle.button.off": "Trật bánh tốc độ: TẮT",
+  "gui.simurail_derail_toggle.button.on": "Trật bánh tốc độ: BẬT",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Đã tắt trật bánh quá tốc độ cho thế giới này.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Đã bật trật bánh quá tốc độ cho thế giới này.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Cần quyền quản trị viên để chuyển đổi tùy chọn này."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Descarrilamiento por Velocidad",
+  "gamerule.simurailSpeedDerailment.description": "Ta controla si el tren de fisica ay descarrila si ta sobra el velocidad na curva o subida",
+  "gui.simurail_derail_toggle.button.off": "Descarrilo: APAGAO",
+  "gui.simurail_derail_toggle.button.on": "Descarrilo: PRENDIO",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ya apaga el descarrilamiento por velocidad para este mundo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ya prende el descarrilamiento por velocidad para este mundo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Necesita permiso de operador para cambia este."
+}

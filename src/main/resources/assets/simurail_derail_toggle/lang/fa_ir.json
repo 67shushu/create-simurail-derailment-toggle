@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail خروج از ریل بر اثر سرعت",
+  "gamerule.simurailSpeedDerailment.description": "کنترل می‌کند که آیا قطارهای فیزیکی هنگام عبور از حد سرعت در پیچ‌ها از ریل خارج شوند یا خیر",
+  "gui.simurail_derail_toggle.button.off": "خروج سرعتی: خاموش",
+  "gui.simurail_derail_toggle.button.on": "خروج سرعتی: روشن",
+  "message.simurail_derail_toggle.off": "§a[Simurail] خروج از ریل بر اثر سرعت برای این دنیا غیرفعال شد.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] خروج از ریل بر اثر سرعت برای این دنیا فعال شد.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] برای تغییر این گزینه به دسترسی اپراتور نیاز است."
+}

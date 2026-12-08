@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Искакање услед Брзине",
+  "gamerule.simurailSpeedDerailment.description": "Одређује да ли физички возови искачу из шина при прекорачењу брзине у кривинама",
+  "gui.simurail_derail_toggle.button.off": "Искакање: ИСКЉ",
+  "gui.simurail_derail_toggle.button.on": "Искакање: УКЉ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Искакање услед брзине онемогућено за овај свет.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Искакање услед брзине омогућено за овај свет.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Потребна је дозвола оператера за промену овога."
+}

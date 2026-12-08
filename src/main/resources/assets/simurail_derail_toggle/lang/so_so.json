@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Ka-Bixidda Tareenka ee Xawaaraha",
+  "gamerule.simurailSpeedDerailment.description": "Waxay maamushaa haddii tareennada fiisigisku ka baxaan birta marka ay xawaare dhaafaan",
+  "gui.simurail_derail_toggle.button.off": "Ka-Bixid Xawaare: DAMI",
+  "gui.simurail_derail_toggle.button.on": "Ka-Bixid Xawaare: DAAR",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ka-bixidda xawaaraha waa laga damiyay adduunkan.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ka-bixidda xawaaraha waa loo daaray adduunkan.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Ogolaanshaha maamulaha ayaa loo baahan yahay."
+}

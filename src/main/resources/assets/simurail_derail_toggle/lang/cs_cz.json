@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Vykolejení z Rychlosti",
+  "gamerule.simurailSpeedDerailment.description": "Určuje, zda fyzikální vlaky vykolejí při překročení rychlosti v zatáčkách nebo stoupáních",
+  "gui.simurail_derail_toggle.button.off": "Vykolejení: VYP",
+  "gui.simurail_derail_toggle.button.on": "Vykolejení: ZAP",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Vykolejení z rychlosti vypnuto pro tento svět.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Vykolejení z rychlosti zapnuto pro tento svět.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] K přepnutí jsou vyžadována práva operátora."
+}

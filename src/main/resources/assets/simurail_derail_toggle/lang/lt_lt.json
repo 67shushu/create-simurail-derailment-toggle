@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Nulėkimas nuo Bėgių",
+  "gamerule.simurailSpeedDerailment.description": "Valdo, ar fizikos traukiniai nulėks nuo bėgių viršijus greitį posūkiuose ar įkalnėse",
+  "gui.simurail_derail_toggle.button.off": "Nulėkimas: IŠJ",
+  "gui.simurail_derail_toggle.button.on": "Nulėkimas: ĮJ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Nulėkimas nuo bėgių dėl greičio išjungtas šiam pasauliui.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Nulėkimas nuo bėgių dėl greičio įjungtas šiam pasauliui.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Norint perjungti, būtinos operatoriaus teisės."
+}

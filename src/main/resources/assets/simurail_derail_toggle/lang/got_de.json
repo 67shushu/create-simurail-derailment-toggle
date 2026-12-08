@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail 𐍃𐍀𐌴𐌳𐌾𐌰 𐌿𐍃𐍂𐌰𐌹𐌻𐌴𐌹𐌽𐍃",
+  "gamerule.simurailSpeedDerailment.description": "𐍅𐌰𐌻𐌳𐌹𐌸 𐌾𐌰𐌱𐌰𐌹 𐍃𐌺𐌰𐍀𐌹𐌽𐌰 𐌿𐍃 𐍂𐌰𐌹𐌻𐌰𐌼 𐍆𐌻𐌹𐌿𐌲𐌰𐌽𐌳 𐌹𐌽 𐍃𐍀𐌴𐌳𐌾𐌰𐌹",
+  "gui.simurail_derail_toggle.button.off": "𐌿𐍃𐍂𐌰𐌹𐌻𐌴𐌹𐌽𐍃: 𐌿𐍄",
+  "gui.simurail_derail_toggle.button.on": "𐌿𐍃𐍂𐌰𐌹𐌻𐌴𐌹𐌽𐍃: 𐌰𐌽𐌰",
+  "message.simurail_derail_toggle.off": "§a[Simurail] 𐍃𐍀𐌴𐌳𐌾𐌰 𐌿𐍃𐍂𐌰𐌹𐌻𐌴𐌹𐌽𐍃 𐌿𐍃𐍃𐌺𐌰𐍀𐌾𐌰𐌳𐌰 𐌸𐌰𐌼𐌼𐌰 𐍆𐌰𐌹𐍂𐍈𐌰𐌿.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] 𐍃𐍀𐌴𐌳𐌾𐌰 𐌿𐍃𐍂𐌰𐌹𐌻𐌴𐌹𐌽𐍃 𐌰𐌽𐌰𐍃𐌺𐌰𐍀𐌾𐌰𐌳𐌰 𐌸𐌰𐌼𐌼𐌰 𐍆𐌰𐌹𐍂𐍈𐌰𐌿.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] 𐍆𐍂𐌰𐌿𐌾𐌹𐌽𐍃 𐍅𐌰𐌻𐌳𐌿𐍆𐌽𐌹 𐌸𐌰𐌿𐍂𐍆𐍄 𐌹𐍃𐍄 𐌸𐌰𐍄𐌰 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽."
+}

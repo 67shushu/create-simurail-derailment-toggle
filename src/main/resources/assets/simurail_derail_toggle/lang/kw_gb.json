@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Dirosya Toeth",
+  "gamerule.simurailSpeedDerailment.description": "A rewl mar pydh trenys fisek ow tirosya pan wrello passya an fin toeth war gammdir po leder",
+  "gui.simurail_derail_toggle.button.off": "Dirosya: MAROW",
+  "gui.simurail_derail_toggle.button.on": "Dirosya: BYW",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Dirosya toeth difennys rag an bys ma.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Dirosya toeth gallosegis rag an bys ma.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Res yw kummyas gweythyer rag chanjya hemma."
+}

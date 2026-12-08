@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail ລົດໄຟຕົກລາງເມື່ອໄວເກີນ",
+  "gamerule.simurailSpeedDerailment.description": "ຄວບຄຸມວ່າລົດໄຟຟີຊິກຈະຕົກລາງຫຼືບໍ່ເມື່ອແລ່ນໄວເກີນກຳນົດໃນທາງໂຄ້ງ ຫຼື ທາງຊັນ",
+  "gui.simurail_derail_toggle.button.off": "ຕົກລາງຄວາມໄວ: ປິດ",
+  "gui.simurail_derail_toggle.button.on": "ຕົກລາງຄວາມໄວ: ເປີດ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] ປິດການຕົກລາງຈາກຄວາມໄວເກີນສຳລັບໂລກນີ້ແລ້ວ.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] ເປີດການຕົກລາງຈາກຄວາມໄວເກີນສຳລັບໂລກນີ້ແລ້ວ.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] ຕ້ອງການສິດຜູ້ດູແລລະບົບເພື່ອປ່ຽນຄ່ານີ້."
+}

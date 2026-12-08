@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Fartsavsporing",
+  "gamerule.simurailSpeedDerailment.description": "Styrer om fysikktog sporar av når dei går over fartsgrenser i svingar eller bakkar",
+  "gui.simurail_derail_toggle.button.off": "Avsporing: AV",
+  "gui.simurail_derail_toggle.button.on": "Avsporing: PÅ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Fartsavsporing slått av for denne verda.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Fartsavsporing slått på for denne verda.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatørløyve trengst for å endre dette."
+}

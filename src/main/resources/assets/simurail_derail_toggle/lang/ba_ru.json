@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Тиҙлектән рельстан сығыу",
+  "gamerule.simurailSpeedDerailment.description": "Физик поездарҙың боролоштарҙа тиҙлек сиген үткәндә рельстан сығыуын көйләй",
+  "gui.simurail_derail_toggle.button.off": "Рельстан сығыу: ҺҮНГӘН",
+  "gui.simurail_derail_toggle.button.on": "Рельстан сығыу: ҠАБЫҘЫЛҒАН",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Был донъя өсөн тиҙлектән рельстан сығыу һүндерелде.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Был донъя өсөн тиҙлектән рельстан сығыу ҡабыҙылды.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Быны үҙгәртеү өсөн оператор хоҡуғы кәрәк."
+}

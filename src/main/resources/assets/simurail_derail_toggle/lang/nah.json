@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tepozkalli Ixtlapalolistli",
+  "gamerule.simurailSpeedDerailment.description": "Tlapaleuia intla tepozkalli kisa ipan tepoztli ihkuak tlahuel ixikui ipan kolli",
+  "gui.simurail_derail_toggle.button.off": "Tepozkisa: AHMO",
+  "gui.simurail_derail_toggle.button.on": "Tepozkisa: KEMA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Otlasehuili tepozkalli ixtlapalolistli ipan inin tlaltikpaktli.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Otlapeuh tepozkalli ixtlapalolistli ipan inin tlaltikpaktli.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Moneki tlatekipanoani itlanauatil tlen mopatlaskia."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Dirouilh Tizh",
+  "gamerule.simurailSpeedDerailment.description": "Ren a ra hag-eñ e ya an trenioù fizik er-maez eus an hent-houarn pa reont re dizh",
+  "gui.simurail_derail_toggle.button.off": "Dirouilh Tizh: KET",
+  "gui.simurail_derail_toggle.button.on": "Dirouilh Tizh: YA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Diweredekaet eo an dirouilh tizh evit ar bed-mañ.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Gweredekaet eo an dirouilh tizh evit ar bed-mañ.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Ezhomm a zo aotreoù oberatour evit kemmañ an dra-mañ."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tempo-Entjleisung",
+  "gamerule.simurailSpeedDerailment.description": "Stüürt, ov Physik-Zöch bei ze huh Tempo in Kurve us dä Schiene fleeje",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entjleisung: USS",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entjleisung: AAN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Entjleisung för die Welt usjeschalt.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Entjleisung för die Welt aanjeschalt.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Räächte nüüdisch för ömzeschalde."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Hastighetsurspårning",
+  "gamerule.simurailSpeedDerailment.description": "Styr om fysiktåg spårar ur när de överskrider hastighetsgränser i kurvor eller lutningar",
+  "gui.simurail_derail_toggle.button.off": "Urspårning: AV",
+  "gui.simurail_derail_toggle.button.on": "Urspårning: PÅ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Hastighetsurspårning inaktiverad för den här världen.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Hastighetsurspårning aktiverad för den här världen.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatörsbehörighet krävs för att ändra detta."
+}

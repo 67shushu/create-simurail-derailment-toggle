@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Хӑвӑртлӑхран рельсран тухни",
+  "gamerule.simurailSpeedDerailment.description": "Физика пуйӑсӗсем пӑрӑнӑҫра хӑвӑртлӑх чиккинчен иртсен рельсран тухассине йӗркелет",
+  "gui.simurail_derail_toggle.button.off": "Рельсран тухни: СҮННӖ",
+  "gui.simurail_derail_toggle.button.on": "Рельсран тухни: ҪУТНӐ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ку тӗнчешӗн хӑвӑртлӑхран рельсран тухасси сӳнтерӗнчӗ.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ку тӗнчешӗн хӑвӑртлӑхран рельсран тухасси ҫутӑнчӗ.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Ку ӗҫе улӑштарма оператор ирӗкӗ кирлӗ."
+}

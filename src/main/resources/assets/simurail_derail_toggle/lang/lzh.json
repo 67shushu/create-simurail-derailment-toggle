@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "機關車速逾出軌之禁",
+  "gamerule.simurailSpeedDerailment.description": "司物理列車過曲折險坡速逾之際，可出軌而飛否",
+  "gui.simurail_derail_toggle.button.off": "速逾出軌：閉",
+  "gui.simurail_derail_toggle.button.on": "速逾出軌：啟",
+  "message.simurail_derail_toggle.off": "§a[Simurail] 今已閉列車速逾出軌之虞，斯界不復飛墜。",
+  "message.simurail_derail_toggle.on": "§6[Simurail] 今已啟列車速逾出軌之制，復遵物理常道。",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] 非有司執權者，莫能更易此令。"
+}

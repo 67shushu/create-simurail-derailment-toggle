@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Díornú Luais",
+  "gamerule.simurailSpeedDerailment.description": "Rialaíonn sé an dtagann traenacha fisice den ráille nuair a sháraítear teorainneacha luais i gcuar nó i bhfána",
+  "gui.simurail_derail_toggle.button.off": "Díornú Luais: AS",
+  "gui.simurail_derail_toggle.button.on": "Díornú Luais: ANN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Díornú luais díchumasaithe don domhan seo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Díornú luais cumasaithe don domhan seo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Tá cead oibreora ag teastáil chun é seo a athrú."
+}

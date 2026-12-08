@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tneħħija mill-Binarji bil-Veloċità",
+  "gamerule.simurailSpeedDerailment.description": "Jikkontrolla jekk il-ferroviji fiżiċi joħorġux mill-binarji meta jaqbżu l-veloċità fil-kurvi",
+  "gui.simurail_derail_toggle.button.off": "Ħruġ bil-Veloċità: MITFI",
+  "gui.simurail_derail_toggle.button.on": "Ħruġ bil-Veloċità: MIXGĦUL",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Il-ħruġ mill-binarji bil-veloċità diżattivat għal din id-dinja.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Il-ħruġ mill-binarji bil-veloċità attivat għal din id-dinja.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Permess ta' operatur meħtieġ biex tbiddel dan."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Dadreilio Cyflymder",
+  "gamerule.simurailSpeedDerailment.description": "Yn rheoli a yw trenau ffiseg yn dadreilio wrth fynd dros derfyn cyflymder ar gromlin neu lethr",
+  "gui.simurail_derail_toggle.button.off": "Dadreilio: I FFWRDD",
+  "gui.simurail_derail_toggle.button.on": "Dadreilio: YMLAEN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Dadreilio cyflymder wedi'i analluogi ar gyfer y byd hwn.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Dadreilio cyflymder wedi'i alluogi ar gyfer y byd hwn.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Mae angen caniatâd gweithredwr i newid hyn."
+}

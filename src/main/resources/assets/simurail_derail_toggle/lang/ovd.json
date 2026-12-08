@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Fart-urspåring",
+  "gamerule.simurailSpeedDerailment.description": "Styrer um fysiktog spårer ur når diem kåyrer för fort i kurver eller bakker",
+  "gui.simurail_derail_toggle.button.off": "Urspåring: AV",
+  "gui.simurail_derail_toggle.button.on": "Urspåring: PÅ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Fart-urspåring avsladd fer dänna wärdi.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Fart-urspåring påsladd fer dänna wärdi.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatörsrätt behövs fer te byta detta."
+}

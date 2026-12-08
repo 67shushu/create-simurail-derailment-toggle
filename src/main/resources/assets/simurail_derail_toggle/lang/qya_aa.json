@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Lintë Ráma-auta",
+  "gamerule.simurailSpeedDerailment.description": "Turtë má sarda-mindor auta rámalor lá lintë lúmë lornë",
+  "gui.simurail_derail_toggle.button.off": "Auta Ráma: Ú",
+  "gui.simurail_derail_toggle.button.on": "Auta Ráma: NÁ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Lintë ráma-auta pusta sina ambar.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Lintë ráma-auta láta sina ambar.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Heru-cáno mára mauya ahyië sina."
+}

@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Snelheidsóntsporing",
+  "gamerule.simurailSpeedDerailment.description": "Bepaalt of fysieke treine óntspore bie te hoege snelheid in bochte of hellinge",
+  "gui.simurail_derail_toggle.button.off": "Óntsporing: OET",
+  "gui.simurail_derail_toggle.button.on": "Óntsporing: AAN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Snelheidsóntsporing oetgesjakeld veur dees waereld.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Snelheidsóntsporing aangesjakeld veur dees waereld.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operatorrechte nudig om dit om te sjakelen."
+}

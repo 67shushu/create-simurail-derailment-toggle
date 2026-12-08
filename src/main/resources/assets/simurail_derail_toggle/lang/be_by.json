@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Сыход з рэек ад хуткасці",
+  "gamerule.simurailSpeedDerailment.description": "Вызначае, ці сыходзяць фізічныя цягнікі з рэек пры перавышэнні хуткасці на паваротах",
+  "gui.simurail_derail_toggle.button.off": "Сыход ад хуткасці: ВЫКЛ",
+  "gui.simurail_derail_toggle.button.on": "Сыход ад хуткасці: УКЛ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Сыход з рэек ад хуткасці адключаны для гэтага свету.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Сыход з рэек ад хуткасці ўключаны для гэтага свету.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Для пераключэння патрэбны правы аператара."
+}

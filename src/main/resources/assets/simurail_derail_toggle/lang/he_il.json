@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail ירידה מהפסים ממהירות",
+  "gamerule.simurailSpeedDerailment.description": "שולט האם רכבות פיזיקה יורדות מהפסים בעת חריגה ממגבלת המהירות בעיקולים",
+  "gui.simurail_derail_toggle.button.off": "ירידה מהפסים: כבוי",
+  "gui.simurail_derail_toggle.button.on": "ירידה מהפסים: פעיל",
+  "message.simurail_derail_toggle.off": "§a[Simurail] ירידה מהפסים ממהירות הושבתה עבור עולם זה.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] ירידה מהפסים ממהירות הופעלה עבור עולם זה.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] נדרשת הרשאת מפעיל כדי לשנות זאת."
+}

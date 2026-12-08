@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "سيموريل ترݢلينچير کلاجوان",
+  "gamerule.simurailSpeedDerailment.description": "مڠاول سام اد کريتا اڤي فيزيک ترݢلينچير اڤابيلا ملبيهي حد لاجو د سيلکوه اتاو چرون",
+  "gui.simurail_derail_toggle.button.off": "ترݢلينچير لاجو: ماتي",
+  "gui.simurail_derail_toggle.button.on": "ترݢلينچير لاجو: هيدوڤ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] ترݢلينچير کلاجوان ديماتيکن اونتوق دنيا اين.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] ترݢلينچير کلاجوان ديهيدوڤکن اونتوق دنيا اين.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] کبنرن ڤڠندالي دڤرلوکن اونتوق منوݢول اين."
+}

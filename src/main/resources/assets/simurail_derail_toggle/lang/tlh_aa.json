@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Do lupwI' ghoS",
+  "gamerule.simurailSpeedDerailment.description": "Hevo' narghchugh lupwI' nomqu'DI' He tlheghDaq yIHot",
+  "gui.simurail_derail_toggle.button.off": "Do nargh: QOT",
+  "gui.simurail_derail_toggle.button.on": "Do nargh: CHU'",
+  "message.simurail_derail_toggle.off": "§a[Simurail] qo'vamDaq lupwI' Do nargh Qotlu'pu'.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] qo'vamDaq lupwI' Do nargh chu'lu'pu'.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] vutwI' chaw' DaneHchugh choHmeH."
+}

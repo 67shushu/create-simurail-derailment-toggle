@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Сходъ съ рельсовъ отъ скорости",
+  "gamerule.simurailSpeedDerailment.description": "Опредѣляетъ, сходятъ ли физическіе поѣзда съ рельсовъ при превышеніи скорости на поворотахъ",
+  "gui.simurail_derail_toggle.button.off": "Сходъ: ВЫКЛ.",
+  "gui.simurail_derail_toggle.button.on": "Сходъ: ВКЛ.",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Сходъ съ рельсовъ отъ скорости отключёнъ для сего міра.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Сходъ съ рельсовъ отъ скорости включёнъ для сего міра.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Для переключенія потребны права оператора."
+}

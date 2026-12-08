@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tempo-Entgleisung",
+  "gamerule.simurailSpeedDerailment.description": "Steuert, ob Physik-Züge bei zu hohem Tempo in Kurven oder Steigungen aus den Schienen fliegen",
+  "gui.simurail_derail_toggle.button.off": "Tempo-Entgleisung: AUS",
+  "gui.simurail_derail_toggle.button.on": "Tempo-Entgleisung: EIN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Tempo-Entgleisung für diese Welt ausgeschaltet.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Tempo-Entgleisung für diese Welt eingeschaltet.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Operator-Rechte zum Umschalten erforderlich."
+}

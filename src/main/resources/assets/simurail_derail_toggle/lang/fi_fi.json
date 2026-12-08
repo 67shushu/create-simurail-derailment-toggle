@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Ylinopeussuistuminen",
+  "gamerule.simurailSpeedDerailment.description": "Määrittää, suistuvatko fysiikkajunat raiteilta ylittäessään nopeusrajoitukset kaarteissa tai mäissä",
+  "gui.simurail_derail_toggle.button.off": "Suistuminen: POIS",
+  "gui.simurail_derail_toggle.button.on": "Suistuminen: PÄÄLLÄ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ylinopeussuistuminen poistettu käytöstä tässä maailmassa.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ylinopeussuistuminen otettu käyttöön tässä maailmassa.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Tämän vaihtaminen vaatii operaattorioikeudet."
+}

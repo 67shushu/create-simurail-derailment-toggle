@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Andjlok Ketjepatan",
+  "gamerule.simurailSpeedDerailment.description": "Mengatoer apakah kereta fisika akan andjlok saat melebihi batas ketjepatan di tikoengan ataoe tandjakan",
+  "gui.simurail_derail_toggle.button.off": "Andjlok Ketjepatan: MATI",
+  "gui.simurail_derail_toggle.button.on": "Andjlok Ketjepatan: NJALA",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Andjlok akibat ketjepatan berlebih dinonaktifkan oentoek doenia ini.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Andjlok akibat ketjepatan berlebih diaktifkan oentoek doenia ini.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Diperloekan izin operator oentoek mengoebah pengatoeran ini."
+}

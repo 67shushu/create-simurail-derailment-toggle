@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Lok'el ta Be Tren",
+  "gamerule.simurailSpeedDerailment.description": "Chchabi mi chlok' ta sbe li tren k'alal chbat tsots ta skotol xotot be",
+  "gui.simurail_derail_toggle.button.off": "Lok'el ta Be: MAK",
+  "gui.simurail_derail_toggle.button.on": "Lok'el ta Be: JAM",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Makbil xa li lok'el ta be sventa li balumil li'e.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Jambil xa li lok'el ta be sventa li balumil li'e.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Sk'an smantal operador sventa xjel."
+}

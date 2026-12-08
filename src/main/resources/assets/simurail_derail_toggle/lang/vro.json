@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Kibõhusõ Rööpist Välläminek",
+  "gamerule.simurailSpeedDerailment.description": "Määräs, kas füüsikarongi’ läävä’ käänäkün ülearvo kibõhõhe sõitõn rööpist vällä",
+  "gui.simurail_derail_toggle.button.off": "Rööpist minek: VÄLLÄN",
+  "gui.simurail_derail_toggle.button.on": "Rööpist minek: SEEN",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Kibõhusõ rööpist välläminek om seon ilman kinni’ pant.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Kibõhusõ rööpist välläminek om seon ilman vallalõ tett.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Tuu muutmisõs om vaia operaatori õiguisi."
+}

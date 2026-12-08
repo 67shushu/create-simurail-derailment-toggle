@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Wykolejenie od Prędkości",
+  "gamerule.simurailSpeedDerailment.description": "Określa, czy fizyczne pociągi wykolejają się przy przekroczeniu prędkości na zakrętach lub wzniesieniach",
+  "gui.simurail_derail_toggle.button.off": "Wykolejenie: WYŁ",
+  "gui.simurail_derail_toggle.button.on": "Wykolejenie: WŁ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Wykolejenie od prędkości wyłączone w tym świecie.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Wykolejenie od prędkości włączone w tym świecie.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Wymagane uprawnienia operatora, aby przełączyć."
+}

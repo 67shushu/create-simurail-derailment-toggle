@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Vykoľajenie z Rýchlosti",
+  "gamerule.simurailSpeedDerailment.description": "Určuje, či fyzikálne vlaky vykoľaja pri prekročení rýchlosti v zákrutách alebo stúpaniach",
+  "gui.simurail_derail_toggle.button.off": "Vykoľajenie: VYP",
+  "gui.simurail_derail_toggle.button.on": "Vykoľajenie: ZAP",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Vykoľajenie z rýchlosti vypnuté pre tento svet.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Vykoľajenie z rýchlosti zapnuté pre tento svet.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Na prepnutie sú potrebné práva operátora."
+}

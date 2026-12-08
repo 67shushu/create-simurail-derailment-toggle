@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Tsje’e Rrùú Nchia",
+  "gamerule.simurailSpeedDerailment.description": "Chúxrín sía tsje’e tren nchia ngínì tsjè ku’ú rruú",
+  "gui.simurail_derail_toggle.button.off": "Tsje’e Rrùú: NDÀ",
+  "gui.simurail_derail_toggle.button.on": "Tsje’e Rrùú: CHÀ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Kùjì ndà tsje’e rrùú nchia ngínì nuntha jì.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Kùjì chà tsje’e rrùú nchia ngínì nuntha jì.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Chjìn sía permisó operador para chùxin jì."
+}

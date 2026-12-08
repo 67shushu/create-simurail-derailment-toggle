@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Εκτροχιασμός Ταχύτητας",
+  "gamerule.simurailSpeedDerailment.description": "Ελέγχει αν τα τρένα φυσικής εκτροχιάζονται όταν υπερβαίνουν τα όρια ταχύτητας σε στροφές ή κλίσεις",
+  "gui.simurail_derail_toggle.button.off": "Εκτροχιασμός: ΚΛΕΙΣΤΟΣ",
+  "gui.simurail_derail_toggle.button.on": "Εκτροχιασμός: ΑΝΟΙΧΤΟΣ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ο εκτροχιασμός λόγω ταχύτητας απενεργοποιήθηκε για αυτόν τον κόσμο.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ο εκτροχιασμός λόγω ταχύτητας ενεργοποιήθηκε για αυτόν τον κόσμο.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Απαιτείται άδεια διαχειριστή για την εναλλαγή."
+}

@@ -1,6 +1,7 @@
 package com.awa.simurailderail;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,9 @@ public class ClientHandler {
         context.enqueueWork(() -> {
             clientDerailEnabled = payload.enabled();
             if (activePauseButton != null) {
-                activePauseButton.setMessage(buildButtonText());
+                Component msg = buildButtonText();
+                activePauseButton.setMessage(msg);
+                activePauseButton.setWidth(computeButtonWidth(msg));
             }
         });
     }
@@ -31,13 +34,19 @@ public class ClientHandler {
             activePauseButton = null;
             return;
         }
-        Button btn = Button.builder(buildButtonText(), b -> {
+        Component msg = buildButtonText();
+        Button btn = Button.builder(msg, b -> {
                     PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload());
                 })
-                .bounds(8, screen.height - 28, 126, 20)
+                .bounds(8, screen.height - 28, computeButtonWidth(msg), 20)
                 .build();
         activePauseButton = btn;
         event.addListener(btn);
+    }
+
+    private static int computeButtonWidth(Component text) {
+        int textWidth = Minecraft.getInstance().font.width(text);
+        return Math.max(126, Math.min(220, textWidth + 16));
     }
 
     private static Component buildButtonText() {

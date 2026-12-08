@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Ferðaavsporing",
+  "gamerule.simurailSpeedDerailment.description": "Stýrir um alisføritok fara av sporinum tá ið farið verður ov skjótt í svingum ella brekkum",
+  "gui.simurail_derail_toggle.button.off": "Avsporing: ÚR",
+  "gui.simurail_derail_toggle.button.on": "Avsporing: Í",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Ferðaavsporing sløkt fyri henda heimin.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Ferðaavsporing tendrað fyri henda heimin.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Fyrisitaraloyvi krevst fyri at broyta hetta."
+}

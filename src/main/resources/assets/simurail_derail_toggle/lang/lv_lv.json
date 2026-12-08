@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Noskriešana no Sliedēm",
+  "gamerule.simurailSpeedDerailment.description": "Kontrolē, vai fizikas vilcieni noskrien no sliedēm, pārsniedzot ātrumu līkumos vai kāpumos",
+  "gui.simurail_derail_toggle.button.off": "Noskriešana: IZSL",
+  "gui.simurail_derail_toggle.button.on": "Noskriešana: IESL",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Noskriešana no sliedēm ātruma dēļ atspējota šai pasaulei.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Noskriešana no sliedēm ātruma dēļ iespējota šai pasaulei.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Lai pārslēgtu, nepieciešamas operatora tiesības."
+}

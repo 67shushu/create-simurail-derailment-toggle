@@ -1,0 +1,9 @@
+{
+  "gamerule.simurailSpeedDerailment": "Simurail Dehcarrilamiento por Velosidá",
+  "gamerule.simurailSpeedDerailment.description": "Controla si loh treneh fíhicoh dehcarrrilan al pazá er límite de velosidá en curvah o cuehtah",
+  "gui.simurail_derail_toggle.button.off": "Dehcarrilo: NO",
+  "gui.simurail_derail_toggle.button.on": "Dehcarrilo: SÍ",
+  "message.simurail_derail_toggle.off": "§a[Simurail] Dehcarrilamiento por velosidá dehactivao pa ehte mundo.",
+  "message.simurail_derail_toggle.on": "§6[Simurail] Dehcarrilamiento por velosidá activao pa ehte mundo.",
+  "message.simurail_derail_toggle.no_perm": "§c[Simurail] Hasen farta permizoh de operadó pa cambiá ehto."
+}
