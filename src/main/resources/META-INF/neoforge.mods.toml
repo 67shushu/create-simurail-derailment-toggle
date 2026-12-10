@@ -4,11 +4,15 @@ license="MIT"
 
 [[mods]]
 modId="simurail_derail_toggle"
-version="1.0.0"
-displayName="Create Simurail: 超速防脱轨"
+version="${mod_version}"
+displayName="Create Simurail: Derailment Toggle"
+displayURL="https://github.com/67shushu/create-simurail-derailment-toggle"
+issueTrackerURL="https://github.com/67shushu/create-simurail-derailment-toggle/issues"
 authors="awa"
 logoFile="logo.png"
-description='''awa，有bug联系邮箱shushu.awa@gmail.com'''
+description='''Per-world speed derailment toggle & speed limit scaler for Create Simurail, with ESC menu button, hotkey, curve overspeed HUD warning, and full 145-language localization.
+
+专为 Create Simurail 打造的超速防脱轨开关与弯道限速倍率调节模组，支持 ESC 按钮切换、快捷键无感开关、弯道超速预警 HUD 及全 145 种语言适配。'''
 
 [[mixins]]
 config="simurail_derail_toggle.mixins.json"

@@ -4,7 +4,9 @@
   "package": "com.awa.simurailderail.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "TrackTypeEntryMixin"
+    "TrackTypeEntryMixin",
+    "PhysicsBogeyAxleMixin",
+    "PhysicsBogeyBlockEntityAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

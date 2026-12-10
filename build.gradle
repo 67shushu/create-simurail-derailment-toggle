@@ -27,6 +27,19 @@ neoForge {
 
 dependencies {
     compileOnly files("D:/PCL/.minecraft/versions/neoforge-21.1.267/mods/simurail-0.1.6+mc1.21.1.jar")
+    compileOnly files("D:/PCL/.minecraft/versions/neoforge-21.1.267/mods/sable-neoforge-1.21.1-2.0.6.jar")
+    compileOnly files("D:/PCL/.minecraft/versions/neoforge-21.1.267/mods/create-1.21.1-6.0.10.jar")
+    compileOnly files(".gradle/deps/sable-companion-common-1.21.1-1.6.0.jar")
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            mod_version: project.mod_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
