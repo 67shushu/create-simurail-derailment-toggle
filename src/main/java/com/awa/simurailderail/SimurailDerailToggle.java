@@ -37,16 +37,26 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SimurailDerailToggle {
     public static final String MOD_ID = "simurail_derail_toggle";
 
+    public static final int ACTION_TOGGLE_DERAIL = 0;
+    public static final int ACTION_HOTKEY_TOGGLE_DERAIL = 1;
+    public static final int ACTION_CYCLE_TOLERANCE = 2;
+    public static final int ACTION_CYCLE_ADHESION = 3;
+    public static final int ACTION_CYCLE_BOGEY_ANGLE = 4;
+
     private static final int[] TOLERANCE_PRESETS = {0, 200, 300, 500};
+    private static final int[] ADHESION_PRESETS = {100, 200, 300, 500, 0};
+    private static final int[] ANGLE_PRESETS = {100, 150, 200, 0};
+
     private static final double WARNING_RANGE_SQ = 48.0 * 48.0;
     private static final long BOGEY_SAMPLE_TTL_MS = 600L;
 
     /**
      * Thread-safe cached flags read by Sable physics threads.
-     * Defaults to false (speed derailment disabled) and 0 (infinite tolerance).
      */
     public static volatile boolean speedDerailmentEnabled = false;
     public static volatile int derailTolerancePercent = 0;
+    public static volatile int adhesionPercent = 100;
+    public static volatile int bogeyAngleLimit = 100;
 
     private record BogeyWarningSample(int ratioPercent, boolean protectedInfinite, long timestampMs) {}
     private record SentWarning(int ratioPercent, boolean protectedInfinite, long timestampMs) {}
@@ -75,6 +85,26 @@ public class SimurailDerailToggle {
                     })
             );
 
+    public static final GameRules.Key<GameRules.IntegerValue> RULE_ADHESION_PERCENT =
+            GameRules.register(
+                    "simurailAdhesionPercent",
+                    GameRules.Category.MISC,
+                    GameRules.IntegerValue.create(100, (server, value) -> {
+                        adhesionPercent = Math.max(0, value.get());
+                        syncToAll();
+                    })
+            );
+
+    public static final GameRules.Key<GameRules.IntegerValue> RULE_BOGEY_ANGLE_LIMIT =
+            GameRules.register(
+                    "simurailBogeyAngleLimit",
+                    GameRules.Category.MISC,
+                    GameRules.IntegerValue.create(100, (server, value) -> {
+                        bogeyAngleLimit = Math.max(0, value.get());
+                        syncToAll();
+                    })
+            );
+
     public SimurailDerailToggle(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         modEventBus.addListener(this::registerPayloads);
@@ -90,11 +120,16 @@ public class SimurailDerailToggle {
     }
 
     private static void syncToAll() {
-        PacketDistributor.sendToAllPlayers(new SyncDerailPayload(speedDerailmentEnabled, derailTolerancePercent));
+        PacketDistributor.sendToAllPlayers(new SyncDerailPayload(
+                speedDerailmentEnabled,
+                derailTolerancePercent,
+                adhesionPercent,
+                bogeyAngleLimit
+        ));
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
+        var registrar = event.registrar("3");
         registrar.playToServer(
                 ToggleDerailPayload.TYPE,
                 ToggleDerailPayload.STREAM_CODEC,
@@ -114,8 +149,11 @@ public class SimurailDerailToggle {
 
     private void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
-        speedDerailmentEnabled = server.getGameRules().getBoolean(RULE_SPEED_DERAILMENT);
-        derailTolerancePercent = Math.max(0, server.getGameRules().getInt(RULE_DERAIL_TOLERANCE));
+        GameRules rules = server.getGameRules();
+        speedDerailmentEnabled = rules.getBoolean(RULE_SPEED_DERAILMENT);
+        derailTolerancePercent = Math.max(0, rules.getInt(RULE_DERAIL_TOLERANCE));
+        adhesionPercent = Math.max(0, rules.getInt(RULE_ADHESION_PERCENT));
+        bogeyAngleLimit = Math.max(0, rules.getInt(RULE_BOGEY_ANGLE_LIMIT));
         ACTIVE_WARNINGS.clear();
         LAST_SENT_WARNINGS.clear();
     }
@@ -127,10 +165,17 @@ public class SimurailDerailToggle {
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            MinecraftServer server = player.server;
-            speedDerailmentEnabled = server.getGameRules().getBoolean(RULE_SPEED_DERAILMENT);
-            derailTolerancePercent = Math.max(0, server.getGameRules().getInt(RULE_DERAIL_TOLERANCE));
-            PacketDistributor.sendToPlayer(player, new SyncDerailPayload(speedDerailmentEnabled, derailTolerancePercent));
+            GameRules rules = player.server.getGameRules();
+            speedDerailmentEnabled = rules.getBoolean(RULE_SPEED_DERAILMENT);
+            derailTolerancePercent = Math.max(0, rules.getInt(RULE_DERAIL_TOLERANCE));
+            adhesionPercent = Math.max(0, rules.getInt(RULE_ADHESION_PERCENT));
+            bogeyAngleLimit = Math.max(0, rules.getInt(RULE_BOGEY_ANGLE_LIMIT));
+            PacketDistributor.sendToPlayer(player, new SyncDerailPayload(
+                    speedDerailmentEnabled,
+                    derailTolerancePercent,
+                    adhesionPercent,
+                    bogeyAngleLimit
+            ));
         }
     }
 
@@ -200,59 +245,93 @@ public class SimurailDerailToggle {
                 return;
             }
             MinecraftServer server = player.server;
-            boolean actionBar = payload.action() == 1;
+            boolean actionBar = payload.action() == ACTION_HOTKEY_TOGGLE_DERAIL;
             if (!server.isSingleplayer() && !player.hasPermissions(2)) {
                 player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.no_perm"), actionBar);
                 return;
             }
 
-            GameRules.BooleanValue boolRule = server.getGameRules().getRule(RULE_SPEED_DERAILMENT);
-            GameRules.IntegerValue tolRule = server.getGameRules().getRule(RULE_DERAIL_TOLERANCE);
+            GameRules rules = server.getGameRules();
+            GameRules.BooleanValue boolRule = rules.getRule(RULE_SPEED_DERAILMENT);
+            GameRules.IntegerValue tolRule = rules.getRule(RULE_DERAIL_TOLERANCE);
+            GameRules.IntegerValue adhesionRule = rules.getRule(RULE_ADHESION_PERCENT);
+            GameRules.IntegerValue angleRule = rules.getRule(RULE_BOGEY_ANGLE_LIMIT);
 
-            if (payload.action() == 2) {
-                // Shift + Click: cycle tolerance presets (0=∞ -> 200 -> 300 -> 500 -> 0)
-                if (boolRule.get()) {
-                    boolRule.set(false, server);
-                    speedDerailmentEnabled = false;
-                    tolRule.set(200, server);
-                    derailTolerancePercent = 200;
-                } else {
-                    int current = Math.max(0, tolRule.get());
-                    int nextTol = nextTolerancePreset(current);
-                    tolRule.set(nextTol, server);
-                    derailTolerancePercent = nextTol;
+            switch (payload.action()) {
+                case ACTION_CYCLE_TOLERANCE -> {
+                    if (boolRule.get()) {
+                        boolRule.set(false, server);
+                        speedDerailmentEnabled = false;
+                        tolRule.set(200, server);
+                        derailTolerancePercent = 200;
+                    } else {
+                        int nextTol = nextPreset(Math.max(0, tolRule.get()), TOLERANCE_PRESETS);
+                        tolRule.set(nextTol, server);
+                        derailTolerancePercent = nextTol;
+                    }
+                    syncToAll();
+                    if (derailTolerancePercent <= 0) {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.tolerance_inf"), false);
+                    } else {
+                        player.displayClientMessage(Component.translatable(
+                                "message.simurail_derail_toggle.tolerance_scale",
+                                formatMultiplier(derailTolerancePercent)
+                        ), false);
+                    }
                 }
-                syncToAll();
-                if (derailTolerancePercent <= 0) {
-                    player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.tolerance_inf"), false);
-                } else {
-                    String multStr = formatMultiplier(derailTolerancePercent);
-                    player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.tolerance_scale", multStr), false);
+                case ACTION_CYCLE_ADHESION -> {
+                    int nextAdhesion = nextPreset(Math.max(0, adhesionRule.get()), ADHESION_PRESETS);
+                    adhesionRule.set(nextAdhesion, server);
+                    adhesionPercent = nextAdhesion;
+                    syncToAll();
+                    if (nextAdhesion <= 0) {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.adhesion_antislip"), false);
+                    } else if (nextAdhesion == 100) {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.adhesion_vanilla"), false);
+                    } else {
+                        player.displayClientMessage(Component.translatable(
+                                "message.simurail_derail_toggle.adhesion_scale",
+                                formatMultiplier(nextAdhesion)
+                        ), false);
+                    }
                 }
-                return;
+                case ACTION_CYCLE_BOGEY_ANGLE -> {
+                    int nextAngle = nextPreset(Math.max(0, angleRule.get()), ANGLE_PRESETS);
+                    angleRule.set(nextAngle, server);
+                    bogeyAngleLimit = nextAngle;
+                    syncToAll();
+                    if (nextAngle <= 0) {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.angle_unlimited"), false);
+                    } else if (nextAngle == 100) {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.angle_vanilla"), false);
+                    } else {
+                        player.displayClientMessage(Component.translatable(
+                                "message.simurail_derail_toggle.angle_scale",
+                                formatMultiplier(nextAngle)
+                        ), false);
+                    }
+                }
+                default -> {
+                    boolean next = !boolRule.get();
+                    boolRule.set(next, server);
+                    speedDerailmentEnabled = next;
+                    derailTolerancePercent = Math.max(0, tolRule.get());
+                    syncToAll();
+                    player.displayClientMessage(Component.translatable(
+                            next ? "message.simurail_derail_toggle.on" : "message.simurail_derail_toggle.off"
+                    ), actionBar);
+                }
             }
-
-            boolean next = !boolRule.get();
-            boolRule.set(next, server);
-            speedDerailmentEnabled = next;
-            derailTolerancePercent = Math.max(0, tolRule.get());
-            syncToAll();
-            player.displayClientMessage(Component.translatable(
-                    next ? "message.simurail_derail_toggle.on" : "message.simurail_derail_toggle.off"
-            ), actionBar);
         });
     }
 
-    private static int nextTolerancePreset(int current) {
-        for (int i = 0; i < TOLERANCE_PRESETS.length; i++) {
-            if (current <= TOLERANCE_PRESETS[i]) {
-                if (current == TOLERANCE_PRESETS[i]) {
-                    return TOLERANCE_PRESETS[(i + 1) % TOLERANCE_PRESETS.length];
-                }
-                return TOLERANCE_PRESETS[i];
+    private static int nextPreset(int current, int[] presets) {
+        for (int i = 0; i < presets.length; i++) {
+            if (current == presets[i]) {
+                return presets[(i + 1) % presets.length];
             }
         }
-        return TOLERANCE_PRESETS[0];
+        return presets[0];
     }
 
     public static String formatMultiplier(int percent) {
@@ -274,13 +353,15 @@ public class SimurailDerailToggle {
         }
     }
 
-    public record SyncDerailPayload(boolean enabled, int tolerancePercent) implements CustomPacketPayload {
+    public record SyncDerailPayload(boolean enabled, int tolerancePercent, int adhesionPercent, int bogeyAngleLimit) implements CustomPacketPayload {
         public static final Type<SyncDerailPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "sync_derail"));
         public static final StreamCodec<ByteBuf, SyncDerailPayload> STREAM_CODEC =
                 StreamCodec.composite(
                         ByteBufCodecs.BOOL, SyncDerailPayload::enabled,
                         ByteBufCodecs.VAR_INT, SyncDerailPayload::tolerancePercent,
+                        ByteBufCodecs.VAR_INT, SyncDerailPayload::adhesionPercent,
+                        ByteBufCodecs.VAR_INT, SyncDerailPayload::bogeyAngleLimit,
                         SyncDerailPayload::new
                 );
 

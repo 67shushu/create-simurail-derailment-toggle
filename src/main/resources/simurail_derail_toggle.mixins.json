@@ -6,7 +6,8 @@
   "mixins": [
     "TrackTypeEntryMixin",
     "PhysicsBogeyAxleMixin",
-    "PhysicsBogeyBlockEntityAccessor"
+    "PhysicsBogeyBlockEntityAccessor",
+    "PhysicsBogeyBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

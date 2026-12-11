@@ -1,0 +1,151 @@
+package com.awa.simurailderail;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+public class DerailConfigMenuScreen extends Screen {
+    private final Screen parent;
+
+    private Button derailButton;
+    private Button toleranceButton;
+    private Button adhesionButton;
+    private Button angleButton;
+
+    public DerailConfigMenuScreen(Screen parent) {
+        super(Component.translatable("gui.simurail_derail_toggle.menu.title"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected void init() {
+        int btnWidth = 260;
+        int startY = Math.max(48, (this.height - 170) / 2);
+        int leftX = (this.width - btnWidth) / 2;
+        int stepY = 26;
+
+        this.derailButton = Button.builder(Component.empty(), b ->
+                        PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_TOGGLE_DERAIL)))
+                .bounds(leftX, startY, btnWidth, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.derail.tooltip")))
+                .build();
+        this.addRenderableWidget(this.derailButton);
+
+        this.toleranceButton = Button.builder(Component.empty(), b ->
+                        PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_CYCLE_TOLERANCE)))
+                .bounds(leftX, startY + stepY, btnWidth, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.tolerance.tooltip")))
+                .build();
+        this.addRenderableWidget(this.toleranceButton);
+
+        this.adhesionButton = Button.builder(Component.empty(), b ->
+                        PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_CYCLE_ADHESION)))
+                .bounds(leftX, startY + stepY * 2, btnWidth, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.adhesion.tooltip")))
+                .build();
+        this.addRenderableWidget(this.adhesionButton);
+
+        this.angleButton = Button.builder(Component.empty(), b ->
+                        PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_CYCLE_BOGEY_ANGLE)))
+                .bounds(leftX, startY + stepY * 3, btnWidth, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.angle.tooltip")))
+                .build();
+        this.addRenderableWidget(this.angleButton);
+
+        Button clientCfgButton = Button.builder(
+                        Component.translatable("gui.simurail_derail_toggle.menu.client_config"),
+                        b -> {
+                            if (this.minecraft != null && ClientHandler.getModContainer() != null) {
+                                this.minecraft.setScreen(new ConfigurationScreen(ClientHandler.getModContainer(), this));
+                            }
+                        })
+                .bounds(leftX, startY + stepY * 4, btnWidth, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.client_config.tooltip")))
+                .build();
+        this.addRenderableWidget(clientCfgButton);
+
+        Button doneButton = Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
+                .bounds((this.width - 140) / 2, Math.min(this.height - 30, startY + stepY * 5 + 10), 140, 20)
+                .build();
+        this.addRenderableWidget(doneButton);
+
+        refreshButtons();
+    }
+
+    public void refreshButtons() {
+        if (this.derailButton == null) {
+            return;
+        }
+        boolean derailOn = ClientHandler.isClientDerailEnabled();
+        this.derailButton.setMessage(Component.translatable(
+                derailOn ? "gui.simurail_derail_toggle.button.on" : "gui.simurail_derail_toggle.button.off"
+        ).withStyle(derailOn ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+
+        int tol = ClientHandler.getClientTolerancePercent();
+        if (derailOn) {
+            this.toleranceButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.tolerance_disabled")
+                    .withStyle(ChatFormatting.GRAY));
+        } else if (tol <= 0) {
+            this.toleranceButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.tolerance_inf")
+                    .withStyle(ChatFormatting.GREEN));
+        } else {
+            this.toleranceButton.setMessage(Component.translatable(
+                    "gui.simurail_derail_toggle.menu.tolerance_scale",
+                    SimurailDerailToggle.formatMultiplier(tol)
+            ).withStyle(ChatFormatting.YELLOW));
+        }
+
+        int adhesion = ClientHandler.getClientAdhesionPercent();
+        if (adhesion <= 0) {
+            this.adhesionButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.adhesion_antislip")
+                    .withStyle(ChatFormatting.AQUA));
+        } else if (adhesion == 100) {
+            this.adhesionButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.adhesion_vanilla")
+                    .withStyle(ChatFormatting.WHITE));
+        } else {
+            this.adhesionButton.setMessage(Component.translatable(
+                    "gui.simurail_derail_toggle.menu.adhesion_scale",
+                    SimurailDerailToggle.formatMultiplier(adhesion)
+            ).withStyle(ChatFormatting.GREEN));
+        }
+
+        int angle = ClientHandler.getClientBogeyAngleLimit();
+        if (angle <= 0) {
+            this.angleButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.angle_unlimited")
+                    .withStyle(ChatFormatting.AQUA));
+        } else if (angle == 100) {
+            this.angleButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.angle_vanilla")
+                    .withStyle(ChatFormatting.WHITE));
+        } else {
+            this.angleButton.setMessage(Component.translatable(
+                    "gui.simurail_derail_toggle.menu.angle_scale",
+                    SimurailDerailToggle.formatMultiplier(angle)
+            ).withStyle(ChatFormatting.YELLOW));
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        int titleY = Math.max(16, (this.height - 170) / 2 - 26);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, titleY, 0xFFFFFF);
+        Component hint = Component.translatable(
+                "gui.simurail_derail_toggle.menu.hotkey_hint",
+                ClientHandler.TOGGLE_KEY.getTranslatedKeyMessage()
+        ).withStyle(ChatFormatting.GRAY);
+        graphics.drawCenteredString(this.font, hint, this.width / 2, titleY + 12, 0xAAAAAA);
+    }
+
+    @Override
+    public void onClose() {
+        if (this.minecraft != null) {
+            this.minecraft.setScreen(this.parent);
+        }
+    }
+}

@@ -6,10 +6,13 @@ import com.crystaelix.simurail.api.track.TrackTypeEntries;
 import com.crystaelix.simurail.api.track.TrackTypeEntry;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyAxle;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
+import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
+import dev.ryanhcode.sable.api.physics.constraint.GenericConstraintHandle;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -25,6 +28,9 @@ public abstract class PhysicsBogeyAxleMixin {
     protected TrackSegment trackSegment;
 
     @Shadow
+    protected GenericConstraintHandle trackJoint;
+
+    @Shadow
     protected double speed;
 
     @Shadow
@@ -32,6 +38,27 @@ public abstract class PhysicsBogeyAxleMixin {
 
     @Shadow
     protected double kVertical;
+
+    @Unique
+    private int simurailDerailToggle$lastAppliedAngle = 100;
+
+    @Inject(method = "updateJoint", at = @At("TAIL"))
+    private void simurailDerailToggle$applyTrackJointAngleLimit(CallbackInfo ci) {
+        if (this.trackJoint == null || !this.trackJoint.isValid()) {
+            this.simurailDerailToggle$lastAppliedAngle = 100;
+            return;
+        }
+        int mode = SimurailDerailToggle.bogeyAngleLimit;
+        if (mode == 100 && this.simurailDerailToggle$lastAppliedAngle == 100) {
+            return;
+        }
+        double limit = mode <= 0
+                ? Math.PI
+                : Math.min(Math.PI, (Math.PI / 3.0) * (mode / 100.0));
+        this.trackJoint.setLimit(ConstraintJointAxis.ANGULAR_Y, -limit, limit);
+        this.trackJoint.setLimit(ConstraintJointAxis.ANGULAR_Z, -limit, limit);
+        this.simurailDerailToggle$lastAppliedAngle = mode;
+    }
 
     @Inject(method = "updateLimits", at = @At("TAIL"))
     private void simurailDerailToggle$recordWarningRatio(CallbackInfo ci) {

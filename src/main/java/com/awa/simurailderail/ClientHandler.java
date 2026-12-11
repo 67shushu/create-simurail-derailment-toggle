@@ -5,11 +5,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,13 +31,19 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.List;
+
 @Mod(value = SimurailDerailToggle.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SimurailDerailToggle.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler {
+    private static ModContainer modContainerRef;
+
     private static boolean clientDerailEnabled = false;
     private static int clientTolerancePercent = 0;
+    private static int clientAdhesionPercent = 100;
+    private static int clientBogeyAngleLimit = 100;
+
     private static Button activePauseButton = null;
-    private static PauseScreen activePauseScreen = null;
 
     private static int warningRatioPercent = 0;
     private static boolean warningProtected = false;
@@ -45,8 +57,29 @@ public class ClientHandler {
     );
 
     public ClientHandler(IEventBus modEventBus, ModContainer modContainer) {
+        modContainerRef = modContainer;
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(ClientHandler::onRegisterKeyMappings);
+    }
+
+    public static ModContainer getModContainer() {
+        return modContainerRef;
+    }
+
+    public static boolean isClientDerailEnabled() {
+        return clientDerailEnabled;
+    }
+
+    public static int getClientTolerancePercent() {
+        return clientTolerancePercent;
+    }
+
+    public static int getClientAdhesionPercent() {
+        return clientAdhesionPercent;
+    }
+
+    public static int getClientBogeyAngleLimit() {
+        return clientBogeyAngleLimit;
     }
 
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -57,13 +90,14 @@ public class ClientHandler {
         context.enqueueWork(() -> {
             clientDerailEnabled = payload.enabled();
             clientTolerancePercent = payload.tolerancePercent();
-            if (activePauseButton != null && activePauseScreen != null) {
-                Component msg = buildButtonText();
-                int width = computeButtonWidth(msg);
-                activePauseButton.setMessage(msg);
-                activePauseButton.setWidth(width);
-                positionButton(activePauseButton, activePauseScreen, width);
+            clientAdhesionPercent = payload.adhesionPercent();
+            clientBogeyAngleLimit = payload.bogeyAngleLimit();
+
+            if (activePauseButton != null) {
                 applyTooltip(activePauseButton);
+            }
+            if (Minecraft.getInstance().screen instanceof DerailConfigMenuScreen menuScreen) {
+                menuScreen.refreshButtons();
             }
         });
     }
@@ -81,7 +115,7 @@ public class ClientHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.getConnection() != null) {
             while (TOGGLE_KEY.consumeClick()) {
-                PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(1));
+                PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_HOTKEY_TOGGLE_DERAIL));
             }
         }
         if (warningRatioPercent > 0 && System.currentTimeMillis() - warningUpdatedMs > 1200L) {
@@ -93,27 +127,17 @@ public class ClientHandler {
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof PauseScreen screen)) {
             activePauseButton = null;
-            activePauseScreen = null;
             return;
         }
-        if (ClientConfig.BUTTON_POSITION.get() == ClientConfig.ButtonPosition.HIDDEN) {
+        if (ClientConfig.BUTTON_ANCHOR.get() == ClientConfig.ButtonAnchor.HIDDEN) {
             activePauseButton = null;
-            activePauseScreen = null;
             return;
         }
 
-        Component msg = buildButtonText();
-        int width = computeButtonWidth(msg);
-        Button btn = Button.builder(msg, b -> {
-                    int action = Screen.hasShiftDown() ? 2 : 0;
-                    PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(action));
-                })
-                .bounds(8, screen.height - 28, width, 20)
-                .build();
-        positionButton(btn, screen, width);
+        int[] pos = computeIconPosition(screen, event.getListenersList());
+        IconMenuButton btn = new IconMenuButton(pos[0], pos[1], screen);
         applyTooltip(btn);
         activePauseButton = btn;
-        activePauseScreen = screen;
         event.addListener(btn);
     }
 
@@ -170,62 +194,123 @@ public class ClientHandler {
         graphics.drawString(mc.font, text, x + 7, y + 3, 0xFFFFFF, true);
     }
 
-    private static void positionButton(Button btn, PauseScreen screen, int width) {
-        ClientConfig.ButtonPosition pos = ClientConfig.BUTTON_POSITION.get();
-        int x = 8;
-        int y = screen.height - 28;
-        switch (pos) {
-            case BOTTOM_LEFT -> {
-                x = 8;
-                y = screen.height - 28;
+    private static int[] computeIconPosition(PauseScreen screen, List<GuiEventListener> listeners) {
+        ClientConfig.ButtonAnchor anchor = ClientConfig.BUTTON_ANCHOR.get();
+        int offsetX = ClientConfig.BUTTON_OFFSET_X.get();
+        int offsetY = ClientConfig.BUTTON_OFFSET_Y.get();
+        int size = 20;
+
+        int baseX = 8;
+        int baseY = screen.height - 28;
+        boolean resolved = false;
+
+        String targetKey = switch (anchor) {
+            case OPTIONS_LEFT, OPTIONS_RIGHT -> "menu.options";
+            case RETURN_TO_GAME_LEFT, RETURN_TO_GAME_RIGHT -> "menu.returnToGame";
+            case ADVANCEMENTS_LEFT -> "gui.advancements";
+            case RETURN_TO_MENU_LEFT -> "menu.returnToMenu";
+            default -> null;
+        };
+
+        if (targetKey != null) {
+            String targetText = I18n.get(targetKey);
+            AbstractWidget targetWidget = null;
+            for (GuiEventListener listener : listeners) {
+                if (listener instanceof AbstractWidget widget && targetText.equals(widget.getMessage().getString())) {
+                    targetWidget = widget;
+                    break;
+                }
             }
-            case BOTTOM_RIGHT -> {
-                x = Math.max(8, screen.width - width - 8);
-                y = screen.height - 28;
-            }
-            case TOP_LEFT -> {
-                x = 8;
-                y = 8;
-            }
-            case TOP_RIGHT -> {
-                x = Math.max(8, screen.width - width - 8);
-                y = 8;
-            }
-            case HIDDEN -> {
-                return;
+            if (targetWidget != null) {
+                boolean placeRight = anchor == ClientConfig.ButtonAnchor.OPTIONS_RIGHT
+                        || anchor == ClientConfig.ButtonAnchor.RETURN_TO_GAME_RIGHT;
+                baseY = targetWidget.getY();
+                if (placeRight) {
+                    baseX = targetWidget.getX() + targetWidget.getWidth() + 4;
+                    baseX = avoidCollisions(baseX, baseY, size, true, listeners);
+                } else {
+                    baseX = targetWidget.getX() - size - 4;
+                    baseX = avoidCollisions(baseX, baseY, size, false, listeners);
+                }
+                resolved = true;
             }
         }
-        btn.setPosition(x, y);
+
+        if (!resolved) {
+            switch (anchor) {
+                case BOTTOM_RIGHT -> {
+                    baseX = screen.width - size - 8;
+                    baseY = screen.height - size - 8;
+                }
+                case TOP_LEFT -> {
+                    baseX = 8;
+                    baseY = 8;
+                }
+                case TOP_RIGHT -> {
+                    baseX = screen.width - size - 8;
+                    baseY = 8;
+                }
+                default -> {
+                    baseX = 8;
+                    baseY = screen.height - size - 8;
+                }
+            }
+        }
+
+        int finalX = Mth.clamp(baseX + offsetX, 2, Math.max(2, screen.width - size - 2));
+        int finalY = Mth.clamp(baseY + offsetY, 2, Math.max(2, screen.height - size - 2));
+        return new int[]{finalX, finalY};
+    }
+
+    private static int avoidCollisions(int x, int y, int size, boolean moveRight, List<GuiEventListener> listeners) {
+        for (int pass = 0; pass < 6; pass++) {
+            boolean collided = false;
+            for (GuiEventListener listener : listeners) {
+                if (listener instanceof AbstractWidget widget) {
+                    boolean yOverlap = widget.getY() < y + size && widget.getY() + widget.getHeight() > y;
+                    boolean xOverlap = widget.getX() < x + size && widget.getX() + widget.getWidth() > x;
+                    if (yOverlap && xOverlap) {
+                        x = moveRight ? widget.getX() + widget.getWidth() + 4 : widget.getX() - size - 4;
+                        collided = true;
+                        break;
+                    }
+                }
+            }
+            if (!collided) {
+                break;
+            }
+        }
+        return x;
     }
 
     private static void applyTooltip(Button btn) {
-        if (ClientConfig.SHOW_BUTTON_TOOLTIP.get()) {
-            btn.setTooltip(Tooltip.create(Component.translatable(
-                    "gui.simurail_derail_toggle.button.tooltip",
-                    TOGGLE_KEY.getTranslatedKeyMessage()
-            )));
-        } else {
+        if (!ClientConfig.SHOW_BUTTON_TOOLTIP.get()) {
             btn.setTooltip(null);
+            return;
         }
+        Component derailState = clientDerailEnabled
+                ? Component.translatable("gui.simurail_derail_toggle.button.on").withStyle(ChatFormatting.GOLD)
+                : (clientTolerancePercent > 0
+                        ? Component.translatable("gui.simurail_derail_toggle.button.tolerance", SimurailDerailToggle.formatMultiplier(clientTolerancePercent)).withStyle(ChatFormatting.YELLOW)
+                        : Component.translatable("gui.simurail_derail_toggle.button.off").withStyle(ChatFormatting.GREEN));
+        btn.setTooltip(Tooltip.create(
+                Component.translatable("gui.simurail_derail_toggle.icon.tooltip", derailState, TOGGLE_KEY.getTranslatedKeyMessage())
+        ));
     }
 
-    private static Component buildButtonText() {
-        if (clientDerailEnabled) {
-            return Component.translatable("gui.simurail_derail_toggle.button.on")
-                    .withStyle(ChatFormatting.GOLD);
-        }
-        if (clientTolerancePercent > 0) {
-            return Component.translatable(
-                    "gui.simurail_derail_toggle.button.tolerance",
-                    SimurailDerailToggle.formatMultiplier(clientTolerancePercent)
-            ).withStyle(ChatFormatting.YELLOW);
-        }
-        return Component.translatable("gui.simurail_derail_toggle.button.off")
-                .withStyle(ChatFormatting.GREEN);
-    }
+    private static class IconMenuButton extends Button {
+        private static final ItemStack ICON_STACK = new ItemStack(Items.POWERED_RAIL);
 
-    private static int computeButtonWidth(Component text) {
-        int textWidth = Minecraft.getInstance().font.width(text);
-        return Math.max(126, Math.min(220, textWidth + 16));
+        public IconMenuButton(int x, int y, PauseScreen parent) {
+            super(x, y, 20, 20, CommonComponents.EMPTY,
+                    b -> Minecraft.getInstance().setScreen(new DerailConfigMenuScreen(parent)),
+                    DEFAULT_NARRATION);
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.renderItem(ICON_STACK, this.getX() + 2, this.getY() + 2);
+        }
     }
 }
