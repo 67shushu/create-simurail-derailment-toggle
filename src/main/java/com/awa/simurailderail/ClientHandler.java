@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,6 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
+import java.util.Locale;
 
 @Mod(value = SimurailDerailToggle.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SimurailDerailToggle.MOD_ID, value = Dist.CLIENT)
@@ -41,13 +43,15 @@ public class ClientHandler {
     private static boolean clientDerailEnabled = false;
     private static int clientTolerancePercent = 0;
     private static int clientAdhesionPercent = 100;
-    private static int clientBogeyAngleLimit = 100;
 
     private static Button activePauseButton = null;
 
+    private static boolean telemetryActive = false;
     private static int warningRatioPercent = 0;
     private static boolean warningProtected = false;
-    private static long warningUpdatedMs = 0L;
+    private static float telemetrySpeedMps = 0.0f;
+    private static float telemetryAheadLimitMps = -1.0f;
+    private static long telemetryUpdatedMs = 0L;
 
     public static final KeyMapping TOGGLE_KEY = new KeyMapping(
             "key.simurail_derail_toggle.toggle",
@@ -78,10 +82,6 @@ public class ClientHandler {
         return clientAdhesionPercent;
     }
 
-    public static int getClientBogeyAngleLimit() {
-        return clientBogeyAngleLimit;
-    }
-
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_KEY);
     }
@@ -91,7 +91,6 @@ public class ClientHandler {
             clientDerailEnabled = payload.enabled();
             clientTolerancePercent = payload.tolerancePercent();
             clientAdhesionPercent = payload.adhesionPercent();
-            clientBogeyAngleLimit = payload.bogeyAngleLimit();
 
             if (activePauseButton != null) {
                 applyTooltip(activePauseButton);
@@ -102,11 +101,14 @@ public class ClientHandler {
         });
     }
 
-    public static void handleWarningOnClient(SimurailDerailToggle.CurveWarningPayload payload, IPayloadContext context) {
+    public static void handleTelemetryOnClient(SimurailDerailToggle.TrainTelemetryPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
+            telemetryActive = payload.active();
             warningRatioPercent = payload.ratioPercent();
             warningProtected = payload.protectedInfinite();
-            warningUpdatedMs = warningRatioPercent > 0 ? System.currentTimeMillis() : 0L;
+            telemetrySpeedMps = payload.speedMps();
+            telemetryAheadLimitMps = payload.aheadLimitMps();
+            telemetryUpdatedMs = payload.active() ? System.currentTimeMillis() : 0L;
         });
     }
 
@@ -118,7 +120,8 @@ public class ClientHandler {
                 PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_HOTKEY_TOGGLE_DERAIL));
             }
         }
-        if (warningRatioPercent > 0 && System.currentTimeMillis() - warningUpdatedMs > 1200L) {
+        if (telemetryActive && System.currentTimeMillis() - telemetryUpdatedMs > 1200L) {
+            telemetryActive = false;
             warningRatioPercent = 0;
         }
     }
@@ -143,18 +146,92 @@ public class ClientHandler {
 
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
-        if (!ClientConfig.CURVE_WARNING_ENABLED.get() || warningRatioPercent <= 0) {
+        if (!telemetryActive) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen != null) {
             return;
         }
-        if (System.currentTimeMillis() - warningUpdatedMs > 1200L) {
+        if (System.currentTimeMillis() - telemetryUpdatedMs > 1200L) {
+            telemetryActive = false;
             warningRatioPercent = 0;
             return;
         }
 
+        GuiGraphics graphics = event.getGuiGraphics();
+        int sw = graphics.guiWidth();
+        int sh = graphics.guiHeight();
+
+        // 1. 极简驾驶 HUD 仪表（实时车速 + 前方弯道限速）
+        if (ClientConfig.DASHBOARD_HUD_ENABLED.get()) {
+            boolean riding = mc.player.isPassenger();
+            boolean shouldShow = riding || (!ClientConfig.DASHBOARD_ONLY_WHEN_RIDING.get() && telemetrySpeedMps >= 0.25f);
+            if (shouldShow) {
+                renderDashboardHud(graphics, mc, sw, sh);
+            }
+        }
+
+        // 2. 弯道超速预警条
+        if (ClientConfig.CURVE_WARNING_ENABLED.get() && warningRatioPercent > 0) {
+            renderCurveWarningHud(graphics, mc, sw, sh);
+        }
+    }
+
+    private static void renderDashboardHud(GuiGraphics graphics, Minecraft mc, int sw, int sh) {
+        boolean kmh = ClientConfig.SPEED_UNIT.get() == ClientConfig.SpeedUnit.KM_H;
+        String speedStr = formatSpeed(telemetrySpeedMps, kmh);
+
+        boolean protectedInf = !clientDerailEnabled && clientTolerancePercent <= 0;
+        Component limitPart;
+        int accentColor;
+
+        if (telemetryAheadLimitMps <= 0.0f) {
+            limitPart = Component.translatable("hud.simurail_derail_toggle.dash_straight")
+                    .withStyle(ChatFormatting.GREEN);
+            accentColor = 0xAA22C55E;
+        } else if (protectedInf) {
+            String rawStr = formatSpeed(telemetryAheadLimitMps, kmh);
+            limitPart = Component.translatable("hud.simurail_derail_toggle.dash_limit_protected", rawStr)
+                    .withStyle(ChatFormatting.AQUA);
+            accentColor = 0xAA38BDF8;
+        } else {
+            double scale = clientDerailEnabled ? 1.0 : (clientTolerancePercent / 100.0);
+            double effectiveLimit = telemetryAheadLimitMps * scale;
+            String limStr = formatSpeed((float) effectiveLimit, kmh);
+            double ratio = effectiveLimit > 0.01 ? (telemetrySpeedMps / effectiveLimit) : 0.0;
+            ChatFormatting color;
+            if (ratio >= 0.95) {
+                color = ChatFormatting.RED;
+                accentColor = 0xCCEF4444;
+            } else if (ratio >= 0.80) {
+                color = ChatFormatting.GOLD;
+                accentColor = 0xCCF59E0B;
+            } else {
+                color = ChatFormatting.GREEN;
+                accentColor = 0xAA22C55E;
+            }
+            limitPart = Component.translatable("hud.simurail_derail_toggle.dash_limit", limStr)
+                    .withStyle(color);
+        }
+
+        MutableComponent line = Component.translatable("hud.simurail_derail_toggle.dash_speed", speedStr)
+                .withStyle(ChatFormatting.WHITE)
+                .append(Component.literal("  │  ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(limitPart);
+
+        int textW = mc.font.width(line);
+        int boxW = textW + 14;
+        int x = (sw - boxW) / 2;
+        int y = sh - 54;
+
+        graphics.fill(x, y, x + boxW, y + 14, 0x99000000);
+        graphics.fill(x, y, x + 2, y + 14, accentColor);
+        graphics.fill(x + boxW - 2, y, x + boxW, y + 14, accentColor);
+        graphics.drawString(mc.font, line, x + 7, y + 3, 0xFFFFFF, true);
+    }
+
+    private static void renderCurveWarningHud(GuiGraphics graphics, Minecraft mc, int sw, int sh) {
         Component text;
         int borderColor;
         if (warningProtected) {
@@ -180,18 +257,23 @@ public class ClientHandler {
             }
         }
 
-        GuiGraphics graphics = event.getGuiGraphics();
-        int sw = graphics.guiWidth();
-        int sh = graphics.guiHeight();
         int textW = mc.font.width(text);
         int boxW = textW + 14;
         int x = (sw - boxW) / 2;
-        int y = sh - 70;
+        int y = sh - 72;
 
         graphics.fill(x, y, x + boxW, y + 14, 0x99000000);
         graphics.fill(x, y, x + 2, y + 14, borderColor);
         graphics.fill(x + boxW - 2, y, x + boxW, y + 14, borderColor);
         graphics.drawString(mc.font, text, x + 7, y + 3, 0xFFFFFF, true);
+    }
+
+    private static String formatSpeed(float mps, boolean kmh) {
+        if (kmh) {
+            int val = Math.round(mps * 3.6f);
+            return val + " km/h";
+        }
+        return String.format(Locale.ROOT, "%.1f m/s", mps);
     }
 
     private static int[] computeIconPosition(PauseScreen screen, List<GuiEventListener> listeners) {

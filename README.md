@@ -12,9 +12,9 @@ A lightweight addon for **Create Simurail** (Minecraft 1.21.1 / NeoForge) that a
 - **Create-Style Pause Icon & Dedicated Control Menu**: Press `ESC` to find the `20x20` powered-rail icon button next to **Options** (matching Create's button style, with automatic collision avoidance) to open a clean control screen. Also supports an in-game **Toggle Speed Derailment** hotkey with ActionBar feedback.
 - **Custom Derailment Tolerance (`∞ / 2x / 3x / 5x`)**: Adjust via the control menu (or `/gamerule simurailDerailTolerance <percent>`) to scale track curve/slope speed limits by `200%`, `300%`, `500%`, or disable speed derailment completely (`∞`).
 - **Rail Adhesion & Anti-Slip (`1x / 2x / 3x / 5x / ∞`)**: Boost wheel-rail traction for heavy trains & steep grades, or disable wheel slip entirely (`/gamerule simurailAdhesionPercent`).
-- **Bogey Turn & Pitch Angle Expansion (`1x / 1.5x / 2x / ±180°`)**: Widen or unlock bogey yaw/pitch joint limits (`/gamerule simurailBogeyAngleLimit`) so extra-long single-car trains navigate tight curves smoothly without binding.
-- **Curve/Slope Overspeed HUD & Button Placement Config**: In NeoForge Mod Menu -> Config (or straight from the control screen), customize the `20x20` icon anchor (`OPTIONS_LEFT`, `OPTIONS_RIGHT`, corners, or `HIDDEN`), X/Y pixel offsets, tooltip visibility, and the optional **Overspeed Warning HUD**.
-- **Per-World Persistence & Multiplayer**: Stored via vanilla gamerules (`simurailSpeedDerailment`, `simurailDerailTolerance`, `simurailAdhesionPercent`, `simurailBogeyAngleLimit`) with server-side synchronization and operator permission checks.
+- **Minimal Driving HUD (Live Speed + Ahead Curve Limit)**: Shows a sleek bar above the hotbar with live speed (`km/h` or `m/s`) and the lowest safe speed limit within 64 blocks ahead on curves/slopes—great for first-person driving and speed testing.
+- **Curve/Slope Overspeed HUD & Button Placement Config**: In NeoForge Mod Menu -> Config (or straight from the control screen), customize the `20x20` icon anchor (`OPTIONS_LEFT`, `OPTIONS_RIGHT`, corners, or `HIDDEN`), X/Y pixel offsets, tooltip visibility, HUD unit, and the **Overspeed Warning HUD**.
+- **Per-World Persistence & Multiplayer**: Stored via vanilla gamerules (`simurailSpeedDerailment`, `simurailDerailTolerance`, `simurailAdhesionPercent`) with server-side synchronization and operator permission checks.
 - **Full Localization (All 145 Languages)**: Ships directly with native translations for all **145 built-in Minecraft 1.21.1 languages** (62 localization keys per language).
 
 ---
@@ -28,7 +28,7 @@ A lightweight addon for **Create Simurail** (Minecraft 1.21.1 / NeoForge) that a
 - **机械动力风格快捷入口 + 专属控制菜单**：按 `ESC` 在「选项」按钮旁自带 `20×20` 动力铁轨小按钮（自动避让机械动力护目镜按钮不重叠），点开即可进入独立控制面板；同时支持游戏内快捷键静默切换。
 - **自定义容差倍率（`∞ / 2x / 3x / 5x`）**：可在控制菜单（或 `/gamerule simurailDerailTolerance`）设置「完全不脱轨 / 2 倍 / 3 倍 / 5 倍弯道与坡道限速」。
 - **轮轨防打滑 / 抓地力增强（`1x / 2x / 3x / 5x / 无打滑`）**：可在菜单（或 `/gamerule simurailAdhesionPercent`）提升重载/爬坡抓地力，或彻底关闭打滑空转。
-- **转向架转角与俯仰限制放宽（`默认 / 1.5x / 2x / 无限制 ±180°`）**：可在菜单（或 `/gamerule simurailBogeyAngleLimit`）放宽或解锁转向架偏转上限，超长单节大车厢过急弯不卡死顶翻。
+- **极简驾驶 HUD 仪表（实时时速 + 前方弯道限速）**：驾驶或靠近运行列车时在快捷栏上方显示实时时速（支持 `km/h` / `m/s` 切换）以及前方 64 格内弯道/坡道最低安全限速，测极速与第一视角拍视频实用又拉风。
 - **按钮位置自定义 & 弯道超速 HUD 预警**：可在模组自带配置页面（或控制菜单直接跳转）自由更改小按钮挂载锚点、像素偏移或隐藏，并可开启接近弯道坡道限速时的 HUD 预警。
-- **按存档独立保存 & 联机同步**：全部 4 项物理开关均保存在原版存档游戏规则中，支持多人服务端与管理员权限校验。
+- **按存档独立保存 & 联机同步**：全部物理开关均保存在原版存档游戏规则中，支持多人服务端与管理员权限校验。
 - **全语种本地化适配（145 种语言）**：正式版直接完整内置 MC 1.21.1 原版全部 **145 种游戏语言**（每语种 62 键本地化）。

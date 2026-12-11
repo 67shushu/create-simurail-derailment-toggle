@@ -16,7 +16,7 @@ public class DerailConfigMenuScreen extends Screen {
     private Button derailButton;
     private Button toleranceButton;
     private Button adhesionButton;
-    private Button angleButton;
+    private Button hudButton;
 
     public DerailConfigMenuScreen(Screen parent) {
         super(Component.translatable("gui.simurail_derail_toggle.menu.title"));
@@ -51,12 +51,14 @@ public class DerailConfigMenuScreen extends Screen {
                 .build();
         this.addRenderableWidget(this.adhesionButton);
 
-        this.angleButton = Button.builder(Component.empty(), b ->
-                        PacketDistributor.sendToServer(new SimurailDerailToggle.ToggleDerailPayload(SimurailDerailToggle.ACTION_CYCLE_BOGEY_ANGLE)))
+        this.hudButton = Button.builder(Component.empty(), b -> {
+                    cycleDashboardHudMode();
+                    refreshButtons();
+                })
                 .bounds(leftX, startY + stepY * 3, btnWidth, 20)
-                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.angle.tooltip")))
+                .tooltip(Tooltip.create(Component.translatable("gui.simurail_derail_toggle.menu.hud.tooltip")))
                 .build();
-        this.addRenderableWidget(this.angleButton);
+        this.addRenderableWidget(this.hudButton);
 
         Button clientCfgButton = Button.builder(
                         Component.translatable("gui.simurail_derail_toggle.menu.client_config"),
@@ -76,6 +78,20 @@ public class DerailConfigMenuScreen extends Screen {
         this.addRenderableWidget(doneButton);
 
         refreshButtons();
+    }
+
+    private static void cycleDashboardHudMode() {
+        boolean enabled = ClientConfig.DASHBOARD_HUD_ENABLED.get();
+        ClientConfig.SpeedUnit unit = ClientConfig.SPEED_UNIT.get();
+        if (!enabled) {
+            ClientConfig.DASHBOARD_HUD_ENABLED.set(true);
+            ClientConfig.SPEED_UNIT.set(ClientConfig.SpeedUnit.KM_H);
+        } else if (unit == ClientConfig.SpeedUnit.KM_H) {
+            ClientConfig.SPEED_UNIT.set(ClientConfig.SpeedUnit.M_S);
+        } else {
+            ClientConfig.DASHBOARD_HUD_ENABLED.set(false);
+        }
+        ClientConfig.SPEC.save();
     }
 
     public void refreshButtons() {
@@ -115,18 +131,15 @@ public class DerailConfigMenuScreen extends Screen {
             ).withStyle(ChatFormatting.GREEN));
         }
 
-        int angle = ClientHandler.getClientBogeyAngleLimit();
-        if (angle <= 0) {
-            this.angleButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.angle_unlimited")
+        if (!ClientConfig.DASHBOARD_HUD_ENABLED.get()) {
+            this.hudButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.hud_off")
+                    .withStyle(ChatFormatting.GRAY));
+        } else if (ClientConfig.SPEED_UNIT.get() == ClientConfig.SpeedUnit.KM_H) {
+            this.hudButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.hud_kmh")
                     .withStyle(ChatFormatting.AQUA));
-        } else if (angle == 100) {
-            this.angleButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.angle_vanilla")
-                    .withStyle(ChatFormatting.WHITE));
         } else {
-            this.angleButton.setMessage(Component.translatable(
-                    "gui.simurail_derail_toggle.menu.angle_scale",
-                    SimurailDerailToggle.formatMultiplier(angle)
-            ).withStyle(ChatFormatting.YELLOW));
+            this.hudButton.setMessage(Component.translatable("gui.simurail_derail_toggle.menu.hud_ms")
+                    .withStyle(ChatFormatting.AQUA));
         }
     }
 

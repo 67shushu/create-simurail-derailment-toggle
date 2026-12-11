@@ -17,11 +17,21 @@ public class ClientConfig {
         HIDDEN
     }
 
+    public enum SpeedUnit {
+        KM_H,
+        M_S
+    }
+
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<ButtonAnchor> BUTTON_ANCHOR;
     public static final ModConfigSpec.IntValue BUTTON_OFFSET_X;
     public static final ModConfigSpec.IntValue BUTTON_OFFSET_Y;
     public static final ModConfigSpec.BooleanValue SHOW_BUTTON_TOOLTIP;
+
+    public static final ModConfigSpec.BooleanValue DASHBOARD_HUD_ENABLED;
+    public static final ModConfigSpec.EnumValue<SpeedUnit> SPEED_UNIT;
+    public static final ModConfigSpec.BooleanValue DASHBOARD_ONLY_WHEN_RIDING;
+
     public static final ModConfigSpec.BooleanValue CURVE_WARNING_ENABLED;
     public static final ModConfigSpec.IntValue WARNING_THRESHOLD_PERCENT;
     public static final ModConfigSpec.BooleanValue WARN_WHEN_PROTECTED;
@@ -46,6 +56,21 @@ public class ClientConfig {
                 .comment("Show status and usage tooltip when hovering over the pause menu icon button.")
                 .translation("config.simurail_derail_toggle.show_button_tooltip")
                 .define("showButtonTooltip", true);
+        builder.pop();
+
+        builder.push("driving_hud");
+        DASHBOARD_HUD_ENABLED = builder
+                .comment("Show a minimal driving HUD displaying live speed and upcoming curve speed limit.")
+                .translation("config.simurail_derail_toggle.dashboard_hud_enabled")
+                .define("dashboardHudEnabled", true);
+        SPEED_UNIT = builder
+                .comment("Speed unit shown on the minimal driving HUD (KM_H or M_S).")
+                .translation("config.simurail_derail_toggle.speed_unit")
+                .defineEnum("speedUnit", SpeedUnit.KM_H);
+        DASHBOARD_ONLY_WHEN_RIDING = builder
+                .comment("Only show the minimal driving HUD while riding an entity/train seat.")
+                .translation("config.simurail_derail_toggle.dashboard_only_when_riding")
+                .define("dashboardOnlyWhenRiding", false);
         builder.pop();
 
         builder.push("curve_warning");

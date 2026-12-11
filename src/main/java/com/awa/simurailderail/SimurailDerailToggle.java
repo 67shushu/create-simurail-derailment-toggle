@@ -41,11 +41,9 @@ public class SimurailDerailToggle {
     public static final int ACTION_HOTKEY_TOGGLE_DERAIL = 1;
     public static final int ACTION_CYCLE_TOLERANCE = 2;
     public static final int ACTION_CYCLE_ADHESION = 3;
-    public static final int ACTION_CYCLE_BOGEY_ANGLE = 4;
 
     private static final int[] TOLERANCE_PRESETS = {0, 200, 300, 500};
     private static final int[] ADHESION_PRESETS = {100, 200, 300, 500, 0};
-    private static final int[] ANGLE_PRESETS = {100, 150, 200, 0};
 
     private static final double WARNING_RANGE_SQ = 48.0 * 48.0;
     private static final long BOGEY_SAMPLE_TTL_MS = 600L;
@@ -53,16 +51,16 @@ public class SimurailDerailToggle {
     /**
      * Thread-safe cached flags read by Sable physics threads.
      */
+    public static final ThreadLocal<Boolean> DERAIL_BYPASS = ThreadLocal.withInitial(() -> Boolean.FALSE);
     public static volatile boolean speedDerailmentEnabled = false;
     public static volatile int derailTolerancePercent = 0;
     public static volatile int adhesionPercent = 100;
-    public static volatile int bogeyAngleLimit = 100;
 
-    private record BogeyWarningSample(int ratioPercent, boolean protectedInfinite, long timestampMs) {}
-    private record SentWarning(int ratioPercent, boolean protectedInfinite, long timestampMs) {}
+    private record BogeyTelemetrySample(int ratioPercent, boolean protectedInfinite, float speedMps, float aheadLimitMps, long timestampMs) {}
+    private record SentTelemetry(int ratioPercent, boolean protectedInfinite, float speedMps, float aheadLimitMps, long timestampMs) {}
 
-    private static final Map<PhysicsBogeyBlockEntity, BogeyWarningSample> ACTIVE_WARNINGS = new ConcurrentHashMap<>();
-    private static final Map<UUID, SentWarning> LAST_SENT_WARNINGS = new ConcurrentHashMap<>();
+    private static final Map<PhysicsBogeyBlockEntity, BogeyTelemetrySample> ACTIVE_TELEMETRY = new ConcurrentHashMap<>();
+    private static final Map<UUID, SentTelemetry> LAST_SENT_TELEMETRY = new ConcurrentHashMap<>();
     private static int serverTickCounter = 0;
 
     public static final GameRules.Key<GameRules.BooleanValue> RULE_SPEED_DERAILMENT =
@@ -95,16 +93,6 @@ public class SimurailDerailToggle {
                     })
             );
 
-    public static final GameRules.Key<GameRules.IntegerValue> RULE_BOGEY_ANGLE_LIMIT =
-            GameRules.register(
-                    "simurailBogeyAngleLimit",
-                    GameRules.Category.MISC,
-                    GameRules.IntegerValue.create(100, (server, value) -> {
-                        bogeyAngleLimit = Math.max(0, value.get());
-                        syncToAll();
-                    })
-            );
-
     public SimurailDerailToggle(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         modEventBus.addListener(this::registerPayloads);
@@ -115,21 +103,20 @@ public class SimurailDerailToggle {
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
     }
 
-    public static void recordBogeyWarning(PhysicsBogeyBlockEntity bogey, int ratioPercent, boolean protectedInfinite) {
-        ACTIVE_WARNINGS.put(bogey, new BogeyWarningSample(ratioPercent, protectedInfinite, System.currentTimeMillis()));
+    public static void recordBogeyTelemetry(PhysicsBogeyBlockEntity bogey, int ratioPercent, boolean protectedInfinite, float speedMps, float aheadLimitMps) {
+        ACTIVE_TELEMETRY.put(bogey, new BogeyTelemetrySample(ratioPercent, protectedInfinite, speedMps, aheadLimitMps, System.currentTimeMillis()));
     }
 
     private static void syncToAll() {
         PacketDistributor.sendToAllPlayers(new SyncDerailPayload(
                 speedDerailmentEnabled,
                 derailTolerancePercent,
-                adhesionPercent,
-                bogeyAngleLimit
+                adhesionPercent
         ));
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
         registrar.playToServer(
                 ToggleDerailPayload.TYPE,
                 ToggleDerailPayload.STREAM_CODEC,
@@ -141,9 +128,9 @@ public class SimurailDerailToggle {
                 ClientHandler::handleSyncOnClient
         );
         registrar.playToClient(
-                CurveWarningPayload.TYPE,
-                CurveWarningPayload.STREAM_CODEC,
-                ClientHandler::handleWarningOnClient
+                TrainTelemetryPayload.TYPE,
+                TrainTelemetryPayload.STREAM_CODEC,
+                ClientHandler::handleTelemetryOnClient
         );
     }
 
@@ -153,14 +140,13 @@ public class SimurailDerailToggle {
         speedDerailmentEnabled = rules.getBoolean(RULE_SPEED_DERAILMENT);
         derailTolerancePercent = Math.max(0, rules.getInt(RULE_DERAIL_TOLERANCE));
         adhesionPercent = Math.max(0, rules.getInt(RULE_ADHESION_PERCENT));
-        bogeyAngleLimit = Math.max(0, rules.getInt(RULE_BOGEY_ANGLE_LIMIT));
-        ACTIVE_WARNINGS.clear();
-        LAST_SENT_WARNINGS.clear();
+        ACTIVE_TELEMETRY.clear();
+        LAST_SENT_TELEMETRY.clear();
     }
 
     private void onServerStopping(ServerStoppingEvent event) {
-        ACTIVE_WARNINGS.clear();
-        LAST_SENT_WARNINGS.clear();
+        ACTIVE_TELEMETRY.clear();
+        LAST_SENT_TELEMETRY.clear();
     }
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -169,29 +155,27 @@ public class SimurailDerailToggle {
             speedDerailmentEnabled = rules.getBoolean(RULE_SPEED_DERAILMENT);
             derailTolerancePercent = Math.max(0, rules.getInt(RULE_DERAIL_TOLERANCE));
             adhesionPercent = Math.max(0, rules.getInt(RULE_ADHESION_PERCENT));
-            bogeyAngleLimit = Math.max(0, rules.getInt(RULE_BOGEY_ANGLE_LIMIT));
             PacketDistributor.sendToPlayer(player, new SyncDerailPayload(
                     speedDerailmentEnabled,
                     derailTolerancePercent,
-                    adhesionPercent,
-                    bogeyAngleLimit
+                    adhesionPercent
             ));
         }
     }
 
     private void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LAST_SENT_WARNINGS.remove(event.getEntity().getUUID());
+        LAST_SENT_TELEMETRY.remove(event.getEntity().getUUID());
     }
 
     private void onServerTick(ServerTickEvent.Post event) {
-        if (++serverTickCounter % 5 != 0) {
+        if (++serverTickCounter % 4 != 0) {
             return;
         }
         long now = System.currentTimeMillis();
-        if (!ACTIVE_WARNINGS.isEmpty()) {
-            Iterator<Map.Entry<PhysicsBogeyBlockEntity, BogeyWarningSample>> it = ACTIVE_WARNINGS.entrySet().iterator();
+        if (!ACTIVE_TELEMETRY.isEmpty()) {
+            Iterator<Map.Entry<PhysicsBogeyBlockEntity, BogeyTelemetrySample>> it = ACTIVE_TELEMETRY.entrySet().iterator();
             while (it.hasNext()) {
-                Map.Entry<PhysicsBogeyBlockEntity, BogeyWarningSample> entry = it.next();
+                Map.Entry<PhysicsBogeyBlockEntity, BogeyTelemetrySample> entry = it.next();
                 BlockEntity be = (BlockEntity) (Object) entry.getKey();
                 if (be.isRemoved() || now - entry.getValue().timestampMs() > BOGEY_SAMPLE_TTL_MS) {
                     it.remove();
@@ -201,10 +185,15 @@ public class SimurailDerailToggle {
 
         MinecraftServer server = event.getServer();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            boolean found = false;
             int bestRatio = 0;
             boolean bestProtected = false;
-            if (!ACTIVE_WARNINGS.isEmpty()) {
-                for (Map.Entry<PhysicsBogeyBlockEntity, BogeyWarningSample> entry : ACTIVE_WARNINGS.entrySet()) {
+            float bestSpeed = 0.0f;
+            float bestAheadLimit = -1.0f;
+            double bestDistSq = Double.MAX_VALUE;
+
+            if (!ACTIVE_TELEMETRY.isEmpty()) {
+                for (Map.Entry<PhysicsBogeyBlockEntity, BogeyTelemetrySample> entry : ACTIVE_TELEMETRY.entrySet()) {
                     PhysicsBogeyBlockEntity bogey = entry.getKey();
                     Level bogeyLevel = ((BlockEntity) (Object) bogey).getLevel();
                     if (bogeyLevel == null || !bogeyLevel.dimension().equals(player.level().dimension())) {
@@ -215,26 +204,39 @@ public class SimurailDerailToggle {
                             bogeyLevel, center, player.getX(), player.getEyeY(), player.getZ()
                     );
                     if (distSq <= WARNING_RANGE_SQ) {
-                        BogeyWarningSample sample = entry.getValue();
-                        if (sample.ratioPercent() > bestRatio) {
-                            bestRatio = sample.ratioPercent();
-                            bestProtected = sample.protectedInfinite();
+                        BogeyTelemetrySample s = entry.getValue();
+                        boolean better = !found
+                                || s.ratioPercent() > bestRatio
+                                || (s.ratioPercent() == bestRatio && s.speedMps() > bestSpeed + 0.1f)
+                                || (s.ratioPercent() == bestRatio && Math.abs(s.speedMps() - bestSpeed) <= 0.1f && distSq < bestDistSq);
+                        if (better) {
+                            found = true;
+                            bestRatio = s.ratioPercent();
+                            bestProtected = s.protectedInfinite();
+                            bestSpeed = s.speedMps();
+                            bestAheadLimit = s.aheadLimitMps();
+                            bestDistSq = distSq;
                         }
                     }
                 }
             }
 
             UUID uuid = player.getUUID();
-            SentWarning prev = LAST_SENT_WARNINGS.get(uuid);
-            if (bestRatio > 0) {
-                if (prev == null || prev.ratioPercent() != bestRatio || prev.protectedInfinite() != bestProtected
-                        || now - prev.timestampMs() >= 400L) {
-                    PacketDistributor.sendToPlayer(player, new CurveWarningPayload(bestRatio, bestProtected));
-                    LAST_SENT_WARNINGS.put(uuid, new SentWarning(bestRatio, bestProtected, now));
+            SentTelemetry prev = LAST_SENT_TELEMETRY.get(uuid);
+            if (found) {
+                boolean changed = prev == null
+                        || prev.ratioPercent() != bestRatio
+                        || prev.protectedInfinite() != bestProtected
+                        || Math.abs(prev.speedMps() - bestSpeed) >= 0.05f
+                        || Math.abs(prev.aheadLimitMps() - bestAheadLimit) >= 0.05f
+                        || now - prev.timestampMs() >= 400L;
+                if (changed) {
+                    PacketDistributor.sendToPlayer(player, new TrainTelemetryPayload(true, bestRatio, bestProtected, bestSpeed, bestAheadLimit));
+                    LAST_SENT_TELEMETRY.put(uuid, new SentTelemetry(bestRatio, bestProtected, bestSpeed, bestAheadLimit, now));
                 }
-            } else if (prev != null && prev.ratioPercent() > 0) {
-                PacketDistributor.sendToPlayer(player, new CurveWarningPayload(0, false));
-                LAST_SENT_WARNINGS.remove(uuid);
+            } else if (prev != null) {
+                PacketDistributor.sendToPlayer(player, new TrainTelemetryPayload(false, 0, false, 0.0f, -1.0f));
+                LAST_SENT_TELEMETRY.remove(uuid);
             }
         }
     }
@@ -255,7 +257,6 @@ public class SimurailDerailToggle {
             GameRules.BooleanValue boolRule = rules.getRule(RULE_SPEED_DERAILMENT);
             GameRules.IntegerValue tolRule = rules.getRule(RULE_DERAIL_TOLERANCE);
             GameRules.IntegerValue adhesionRule = rules.getRule(RULE_ADHESION_PERCENT);
-            GameRules.IntegerValue angleRule = rules.getRule(RULE_BOGEY_ANGLE_LIMIT);
 
             switch (payload.action()) {
                 case ACTION_CYCLE_TOLERANCE -> {
@@ -292,22 +293,6 @@ public class SimurailDerailToggle {
                         player.displayClientMessage(Component.translatable(
                                 "message.simurail_derail_toggle.adhesion_scale",
                                 formatMultiplier(nextAdhesion)
-                        ), false);
-                    }
-                }
-                case ACTION_CYCLE_BOGEY_ANGLE -> {
-                    int nextAngle = nextPreset(Math.max(0, angleRule.get()), ANGLE_PRESETS);
-                    angleRule.set(nextAngle, server);
-                    bogeyAngleLimit = nextAngle;
-                    syncToAll();
-                    if (nextAngle <= 0) {
-                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.angle_unlimited"), false);
-                    } else if (nextAngle == 100) {
-                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.angle_vanilla"), false);
-                    } else {
-                        player.displayClientMessage(Component.translatable(
-                                "message.simurail_derail_toggle.angle_scale",
-                                formatMultiplier(nextAngle)
                         ), false);
                     }
                 }
@@ -353,7 +338,7 @@ public class SimurailDerailToggle {
         }
     }
 
-    public record SyncDerailPayload(boolean enabled, int tolerancePercent, int adhesionPercent, int bogeyAngleLimit) implements CustomPacketPayload {
+    public record SyncDerailPayload(boolean enabled, int tolerancePercent, int adhesionPercent) implements CustomPacketPayload {
         public static final Type<SyncDerailPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "sync_derail"));
         public static final StreamCodec<ByteBuf, SyncDerailPayload> STREAM_CODEC =
@@ -361,7 +346,6 @@ public class SimurailDerailToggle {
                         ByteBufCodecs.BOOL, SyncDerailPayload::enabled,
                         ByteBufCodecs.VAR_INT, SyncDerailPayload::tolerancePercent,
                         ByteBufCodecs.VAR_INT, SyncDerailPayload::adhesionPercent,
-                        ByteBufCodecs.VAR_INT, SyncDerailPayload::bogeyAngleLimit,
                         SyncDerailPayload::new
                 );
 
@@ -371,14 +355,17 @@ public class SimurailDerailToggle {
         }
     }
 
-    public record CurveWarningPayload(int ratioPercent, boolean protectedInfinite) implements CustomPacketPayload {
-        public static final Type<CurveWarningPayload> TYPE =
-                new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "curve_warning"));
-        public static final StreamCodec<ByteBuf, CurveWarningPayload> STREAM_CODEC =
+    public record TrainTelemetryPayload(boolean active, int ratioPercent, boolean protectedInfinite, float speedMps, float aheadLimitMps) implements CustomPacketPayload {
+        public static final Type<TrainTelemetryPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "train_telemetry"));
+        public static final StreamCodec<ByteBuf, TrainTelemetryPayload> STREAM_CODEC =
                 StreamCodec.composite(
-                        ByteBufCodecs.VAR_INT, CurveWarningPayload::ratioPercent,
-                        ByteBufCodecs.BOOL, CurveWarningPayload::protectedInfinite,
-                        CurveWarningPayload::new
+                        ByteBufCodecs.BOOL, TrainTelemetryPayload::active,
+                        ByteBufCodecs.VAR_INT, TrainTelemetryPayload::ratioPercent,
+                        ByteBufCodecs.BOOL, TrainTelemetryPayload::protectedInfinite,
+                        ByteBufCodecs.FLOAT, TrainTelemetryPayload::speedMps,
+                        ByteBufCodecs.FLOAT, TrainTelemetryPayload::aheadLimitMps,
+                        TrainTelemetryPayload::new
                 );
 
         @Override

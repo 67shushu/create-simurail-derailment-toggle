@@ -14,9 +14,6 @@ import java.util.function.DoubleSupplier;
 public abstract class TrackTypeEntryMixin {
 
     @Unique
-    public static final ThreadLocal<Boolean> SIMURAIL_DERAIL_BYPASS = ThreadLocal.withInitial(() -> Boolean.FALSE);
-
-    @Unique
     private static final DoubleSupplier SIMURAIL_DERAIL_NO_LIMIT = () -> Double.POSITIVE_INFINITY;
 
     @Unique
@@ -34,7 +31,7 @@ public abstract class TrackTypeEntryMixin {
 
     @Inject(method = "adhesionFactor", at = @At("RETURN"), cancellable = true)
     private void simurailDerailToggle$adhesion(CallbackInfoReturnable<DoubleSupplier> cir) {
-        if (SIMURAIL_DERAIL_BYPASS.get()) {
+        if (SimurailDerailToggle.DERAIL_BYPASS.get()) {
             return;
         }
         int percent = SimurailDerailToggle.adhesionPercent;
@@ -52,7 +49,7 @@ public abstract class TrackTypeEntryMixin {
 
     @Unique
     private static void simurailDerailToggle$applySpeedFactor(CallbackInfoReturnable<DoubleSupplier> cir) {
-        if (SIMURAIL_DERAIL_BYPASS.get() || SimurailDerailToggle.speedDerailmentEnabled) {
+        if (SimurailDerailToggle.DERAIL_BYPASS.get() || SimurailDerailToggle.speedDerailmentEnabled) {
             return;
         }
         int percent = SimurailDerailToggle.derailTolerancePercent;

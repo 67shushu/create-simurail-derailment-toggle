@@ -1,14 +1,14 @@
 package com.awa.simurailderail.mixin;
 
 import com.awa.simurailderail.SimurailDerailToggle;
+import com.crystaelix.simurail.api.math.Frame3d;
 import com.crystaelix.simurail.api.track.TrackSegment;
 import com.crystaelix.simurail.api.track.TrackTypeEntries;
 import com.crystaelix.simurail.api.track.TrackTypeEntry;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyAxle;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
-import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
-import dev.ryanhcode.sable.api.physics.constraint.GenericConstraintHandle;
 import net.minecraft.util.Mth;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,6 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = PhysicsBogeyAxle.class, remap = false)
 public abstract class PhysicsBogeyAxleMixin {
 
+    @Unique
+    private static final double AHEAD_SCAN_DISTANCE = 64.0;
+
+    @Unique
+    private static final double AHEAD_SCAN_STEP = 4.0;
+
     @Shadow
     @Final
     protected PhysicsBogeyBlockEntity bogey;
@@ -28,7 +34,8 @@ public abstract class PhysicsBogeyAxleMixin {
     protected TrackSegment trackSegment;
 
     @Shadow
-    protected GenericConstraintHandle trackJoint;
+    @Final
+    protected Frame3d trackAxleFrame;
 
     @Shadow
     protected double speed;
@@ -40,73 +47,146 @@ public abstract class PhysicsBogeyAxleMixin {
     protected double kVertical;
 
     @Unique
-    private int simurailDerailToggle$lastAppliedAngle = 100;
+    private int simurailDerailToggle$aheadScanCounter = 0;
 
-    @Inject(method = "updateJoint", at = @At("TAIL"))
-    private void simurailDerailToggle$applyTrackJointAngleLimit(CallbackInfo ci) {
-        if (this.trackJoint == null || !this.trackJoint.isValid()) {
-            this.simurailDerailToggle$lastAppliedAngle = 100;
-            return;
-        }
-        int mode = SimurailDerailToggle.bogeyAngleLimit;
-        if (mode == 100 && this.simurailDerailToggle$lastAppliedAngle == 100) {
-            return;
-        }
-        double limit = mode <= 0
-                ? Math.PI
-                : Math.min(Math.PI, (Math.PI / 3.0) * (mode / 100.0));
-        this.trackJoint.setLimit(ConstraintJointAxis.ANGULAR_Y, -limit, limit);
-        this.trackJoint.setLimit(ConstraintJointAxis.ANGULAR_Z, -limit, limit);
-        this.simurailDerailToggle$lastAppliedAngle = mode;
-    }
+    @Unique
+    private double simurailDerailToggle$cachedAheadLimit = -1.0;
 
     @Inject(method = "updateLimits", at = @At("TAIL"))
-    private void simurailDerailToggle$recordWarningRatio(CallbackInfo ci) {
+    private void simurailDerailToggle$recordTelemetry(CallbackInfo ci) {
         if (this.bogey == null || this.trackSegment == null) {
             return;
         }
+
+        double speedAbs = Math.abs(this.speed);
+        double speedSq = Mth.square(this.speed);
         double latK = this.kLateral;
         double verK = Math.abs(this.kVertical);
-        if (latK <= 1.0E-6 && verK <= 1.0E-6) {
-            return;
-        }
 
-        double speedSq = Mth.square(this.speed);
-        if (speedSq <= 1.0E-4) {
-            return;
-        }
-
-        double latFactor;
-        double verFactor;
-        TrackTypeEntryMixin.SIMURAIL_DERAIL_BYPASS.set(Boolean.TRUE);
-        try {
-            TrackTypeEntry entry = TrackTypeEntries.getEntry(this.trackSegment.material());
-            latFactor = entry.lateralMaxSpeedFactor().getAsDouble();
-            verFactor = entry.verticalMaxSpeedFactor().getAsDouble();
-        } finally {
-            TrackTypeEntryMixin.SIMURAIL_DERAIL_BYPASS.remove();
-        }
-
-        double maxRatioSq = 0.0;
-        if (latK > 1.0E-6 && latFactor > 0.0 && Double.isFinite(latFactor)) {
-            maxRatioSq = Math.max(maxRatioSq, speedSq / (latFactor / latK));
-        }
-        if (verK > 1.0E-6 && verFactor > 0.0 && Double.isFinite(verFactor)) {
-            maxRatioSq = Math.max(maxRatioSq, speedSq / (verFactor / verK));
-        }
-        if (maxRatioSq <= 0.0) {
-            return;
-        }
-
+        int ratioPercent = 0;
         boolean protectedInfinite = !SimurailDerailToggle.speedDerailmentEnabled
                 && SimurailDerailToggle.derailTolerancePercent <= 0;
-        double effectiveScale = (!SimurailDerailToggle.speedDerailmentEnabled && SimurailDerailToggle.derailTolerancePercent > 0)
-                ? (SimurailDerailToggle.derailTolerancePercent / 100.0)
-                : 1.0;
 
-        int ratioPercent = (int) Math.round((Math.sqrt(maxRatioSq) / effectiveScale) * 100.0);
-        if (ratioPercent >= 45) {
-            SimurailDerailToggle.recordBogeyWarning(this.bogey, ratioPercent, protectedInfinite);
+        SimurailDerailToggle.DERAIL_BYPASS.set(Boolean.TRUE);
+        try {
+            if ((latK > 1.0E-6 || verK > 1.0E-6) && speedSq > 1.0E-4) {
+                TrackTypeEntry entry = TrackTypeEntries.getEntry(this.trackSegment.material());
+                double latFactor = entry.lateralMaxSpeedFactor().getAsDouble();
+                double verFactor = entry.verticalMaxSpeedFactor().getAsDouble();
+
+                double maxRatioSq = 0.0;
+                if (latK > 1.0E-6 && latFactor > 0.0 && Double.isFinite(latFactor)) {
+                    maxRatioSq = Math.max(maxRatioSq, speedSq / (latFactor / latK));
+                }
+                if (verK > 1.0E-6 && verFactor > 0.0 && Double.isFinite(verFactor)) {
+                    maxRatioSq = Math.max(maxRatioSq, speedSq / (verFactor / verK));
+                }
+                if (maxRatioSq > 0.0) {
+                    double effectiveScale = (!SimurailDerailToggle.speedDerailmentEnabled && SimurailDerailToggle.derailTolerancePercent > 0)
+                            ? (SimurailDerailToggle.derailTolerancePercent / 100.0)
+                            : 1.0;
+                    ratioPercent = (int) Math.round((Math.sqrt(maxRatioSq) / effectiveScale) * 100.0);
+                    if (ratioPercent < 45) {
+                        ratioPercent = 0;
+                    }
+                }
+            }
+
+            if (this.simurailDerailToggle$aheadScanCounter++ % 4 == 0) {
+                this.simurailDerailToggle$cachedAheadLimit = simurailDerailToggle$scanAheadLimit();
+            }
+        } finally {
+            SimurailDerailToggle.DERAIL_BYPASS.remove();
         }
+
+        SimurailDerailToggle.recordBogeyTelemetry(
+                this.bogey,
+                ratioPercent,
+                protectedInfinite,
+                (float) speedAbs,
+                (float) this.simurailDerailToggle$cachedAheadLimit
+        );
+    }
+
+    @Unique
+    private double simurailDerailToggle$scanAheadLimit() {
+        TrackSegment seg = this.trackSegment;
+        if (seg == null) {
+            return -1.0;
+        }
+        Frame3d tmpFrame = new Frame3d();
+        Vector3d tmpCurv = new Vector3d();
+        Vector3d travelDir = new Vector3d(this.trackAxleFrame.direction);
+        if (this.speed < -0.05) {
+            travelDir.negate();
+        }
+
+        double t = Mth.clamp(seg.projectT(this.trackAxleFrame.position), 0.0, 1.0);
+        seg.frame(t, tmpFrame);
+        boolean movingTowardStart = travelDir.dot(tmpFrame.direction) < 0.0;
+
+        double remaining = AHEAD_SCAN_DISTANCE;
+        double minLimitSq = Double.POSITIVE_INFINITY;
+        boolean inverted = ((PhysicsBogeyBlockEntityAccessor) (Object) this.bogey).simurailDerailToggle$isInverted();
+
+        for (int segStep = 0; segStep < 5 && seg != null && remaining > 0.0; segStep++) {
+            double segLen = Math.max(1.0, seg.length());
+            TrackTypeEntry entry = TrackTypeEntries.getEntry(seg.material());
+            double latFactor = entry.lateralMaxSpeedFactor().getAsDouble();
+            double verFactor = entry.verticalMaxSpeedFactor().getAsDouble();
+
+            double dt = AHEAD_SCAN_STEP / segLen;
+            double distInSeg = movingTowardStart ? t * segLen : (1.0 - t) * segLen;
+            double scanDist = Math.min(remaining, Math.max(0.0, distInSeg));
+            int samples = Math.max(1, (int) Math.ceil(scanDist / AHEAD_SCAN_STEP));
+
+            for (int i = 0; i <= samples; i++) {
+                double sampleT = movingTowardStart
+                        ? Math.max(0.0, t - i * dt)
+                        : Math.min(1.0, t + i * dt);
+                seg.frame(sampleT, tmpFrame);
+                seg.curvature(sampleT, tmpCurv);
+
+                double kLat = Math.abs(tmpCurv.dot(tmpFrame.lateral));
+                if (kLat > 1.0E-6 && latFactor > 0.0 && Double.isFinite(latFactor)) {
+                    minLimitSq = Math.min(minLimitSq, latFactor / kLat);
+                }
+
+                double kVerSigned = tmpCurv.dot(tmpFrame.vertical);
+                boolean verticalRisk = inverted ? (kVerSigned > 1.0E-6) : (kVerSigned < -1.0E-6);
+                if (verticalRisk && verFactor > 0.0 && Double.isFinite(verFactor)) {
+                    minLimitSq = Math.min(minLimitSq, verFactor / Math.abs(kVerSigned));
+                }
+            }
+
+            remaining -= scanDist;
+            if (remaining <= 0.0) {
+                break;
+            }
+
+            double endT = movingTowardStart ? 0.0 : 1.0;
+            seg.frame(endT, tmpFrame);
+            Vector3d endPos = new Vector3d(tmpFrame.position);
+
+            TrackSegment nextSeg = seg.next(movingTowardStart);
+            if (nextSeg == null || nextSeg == seg) {
+                break;
+            }
+            nextSeg.frame(0.0, tmpFrame);
+            double d0 = tmpFrame.position.distanceSquared(endPos);
+            nextSeg.frame(1.0, tmpFrame);
+            double d1 = tmpFrame.position.distanceSquared(endPos);
+
+            seg = nextSeg;
+            if (d0 <= d1) {
+                t = 0.0;
+                movingTowardStart = false;
+            } else {
+                t = 1.0;
+                movingTowardStart = true;
+            }
+        }
+
+        return Double.isFinite(minLimitSq) ? Math.sqrt(minLimitSq) : -1.0;
     }
 }
