@@ -15,7 +15,7 @@ A lightweight addon for **Create Simurail** (Minecraft 1.21.1 / NeoForge) that a
 - **Bogey Turn & Pitch Angle Expansion (`1x / 1.5x / 2x / ±180°`)**: Widen or unlock bogey yaw/pitch joint limits (`/gamerule simurailBogeyAngleLimit`) so extra-long single-car trains navigate tight curves smoothly without binding.
 - **Curve/Slope Overspeed HUD & Button Placement Config**: In NeoForge Mod Menu -> Config (or straight from the control screen), customize the `20x20` icon anchor (`OPTIONS_LEFT`, `OPTIONS_RIGHT`, corners, or `HIDDEN`), X/Y pixel offsets, tooltip visibility, and the optional **Overspeed Warning HUD**.
 - **Per-World Persistence & Multiplayer**: Stored via vanilla gamerules (`simurailSpeedDerailment`, `simurailDerailTolerance`, `simurailAdhesionPercent`, `simurailBogeyAngleLimit`) with server-side synchronization and operator permission checks.
-- **Localization**: Release builds (`v1.3.0+`) ship with **English & Simplified Chinese (`en_us` / `zh_cn`)**, while Beta builds (`v1.3.0-beta`) include translations for all **145 Minecraft 1.21.1 languages**.
+- **Full Localization (All 145 Languages)**: Ships directly with native translations for all **145 built-in Minecraft 1.21.1 languages** (62 localization keys per language).
 
 ---
 
@@ -31,4 +31,4 @@ A lightweight addon for **Create Simurail** (Minecraft 1.21.1 / NeoForge) that a
 - **转向架转角与俯仰限制放宽（`默认 / 1.5x / 2x / 无限制 ±180°`）**：可在菜单（或 `/gamerule simurailBogeyAngleLimit`）放宽或解锁转向架偏转上限，超长单节大车厢过急弯不卡死顶翻。
 - **按钮位置自定义 & 弯道超速 HUD 预警**：可在模组自带配置页面（或控制菜单直接跳转）自由更改小按钮挂载锚点、像素偏移或隐藏，并可开启接近弯道坡道限速时的 HUD 预警。
 - **按存档独立保存 & 联机同步**：全部 4 项物理开关均保存在原版存档游戏规则中，支持多人服务端与管理员权限校验。
-- **多语言与版本分支**：正式版（`v1.3.0`）内置**简体中文与英文（2 种语言）**；测试版（`v1.3.0-beta`）额外包含 MC 1.21.1 原版全部 **145 种语言** 适配。
+- **全语种本地化适配（145 种语言）**：正式版直接完整内置 MC 1.21.1 原版全部 **145 种游戏语言**（每语种 62 键本地化）。
