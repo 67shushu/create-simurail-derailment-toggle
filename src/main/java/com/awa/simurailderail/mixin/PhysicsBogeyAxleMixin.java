@@ -20,12 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = PhysicsBogeyAxle.class, remap = false)
 public abstract class PhysicsBogeyAxleMixin {
 
-    @Unique
-    private static final double AHEAD_SCAN_DISTANCE = 64.0;
-
-    @Unique
-    private static final double AHEAD_SCAN_STEP = 4.0;
-
     @Shadow
     @Final
     protected PhysicsBogeyBlockEntity bogey;
@@ -51,6 +45,9 @@ public abstract class PhysicsBogeyAxleMixin {
 
     @Unique
     private double simurailDerailToggle$cachedAheadLimit = -1.0;
+
+    @Unique
+    private double simurailDerailToggle$cachedAheadCurveDist = -1.0;
 
     @Inject(method = "updateLimits", at = @At("TAIL"))
     private void simurailDerailToggle$recordTelemetry(CallbackInfo ci) {
@@ -93,7 +90,10 @@ public abstract class PhysicsBogeyAxleMixin {
             }
 
             if (this.simurailDerailToggle$aheadScanCounter++ % 4 == 0) {
-                this.simurailDerailToggle$cachedAheadLimit = simurailDerailToggle$scanAheadLimit();
+                double scanDist = SimurailDerailToggle.computeDynamicScanRange(speedAbs);
+                double[] res = simurailDerailToggle$scanAheadLimit(scanDist);
+                this.simurailDerailToggle$cachedAheadLimit = res[0];
+                this.simurailDerailToggle$cachedAheadCurveDist = res[1];
             }
         } finally {
             SimurailDerailToggle.DERAIL_BYPASS.remove();
@@ -104,15 +104,16 @@ public abstract class PhysicsBogeyAxleMixin {
                 ratioPercent,
                 protectedInfinite,
                 (float) speedAbs,
-                (float) this.simurailDerailToggle$cachedAheadLimit
+                (float) this.simurailDerailToggle$cachedAheadLimit,
+                (float) this.simurailDerailToggle$cachedAheadCurveDist
         );
     }
 
     @Unique
-    private double simurailDerailToggle$scanAheadLimit() {
+    private double[] simurailDerailToggle$scanAheadLimit(double scanDistance) {
         TrackSegment seg = this.trackSegment;
         if (seg == null) {
-            return -1.0;
+            return new double[]{-1.0, -1.0};
         }
         Frame3d tmpFrame = new Frame3d();
         Vector3d tmpCurv = new Vector3d();
@@ -125,22 +126,26 @@ public abstract class PhysicsBogeyAxleMixin {
         seg.frame(t, tmpFrame);
         boolean movingTowardStart = travelDir.dot(tmpFrame.direction) < 0.0;
 
-        double remaining = AHEAD_SCAN_DISTANCE;
+        double remaining = scanDistance;
+        double traveledSoFar = 0.0;
+        double step = Math.max(4.0, scanDistance / 50.0);
         double minLimitSq = Double.POSITIVE_INFINITY;
+        double minLimitDist = -1.0;
         boolean inverted = ((PhysicsBogeyBlockEntityAccessor) (Object) this.bogey).simurailDerailToggle$isInverted();
 
-        for (int segStep = 0; segStep < 5 && seg != null && remaining > 0.0; segStep++) {
+        for (int segStep = 0; segStep < 16 && seg != null && remaining > 0.0; segStep++) {
             double segLen = Math.max(1.0, seg.length());
             TrackTypeEntry entry = TrackTypeEntries.getEntry(seg.material());
             double latFactor = entry.lateralMaxSpeedFactor().getAsDouble();
             double verFactor = entry.verticalMaxSpeedFactor().getAsDouble();
 
-            double dt = AHEAD_SCAN_STEP / segLen;
+            double dt = step / segLen;
             double distInSeg = movingTowardStart ? t * segLen : (1.0 - t) * segLen;
             double scanDist = Math.min(remaining, Math.max(0.0, distInSeg));
-            int samples = Math.max(1, (int) Math.ceil(scanDist / AHEAD_SCAN_STEP));
+            int samples = Math.max(1, (int) Math.ceil(scanDist / step));
 
             for (int i = 0; i <= samples; i++) {
+                double sampleOffset = Math.min(scanDist, i * step);
                 double sampleT = movingTowardStart
                         ? Math.max(0.0, t - i * dt)
                         : Math.min(1.0, t + i * dt);
@@ -149,17 +154,26 @@ public abstract class PhysicsBogeyAxleMixin {
 
                 double kLat = Math.abs(tmpCurv.dot(tmpFrame.lateral));
                 if (kLat > 1.0E-6 && latFactor > 0.0 && Double.isFinite(latFactor)) {
-                    minLimitSq = Math.min(minLimitSq, latFactor / kLat);
+                    double limSq = latFactor / kLat;
+                    if (limSq < minLimitSq) {
+                        minLimitSq = limSq;
+                        minLimitDist = traveledSoFar + sampleOffset;
+                    }
                 }
 
                 double kVerSigned = tmpCurv.dot(tmpFrame.vertical);
                 boolean verticalRisk = inverted ? (kVerSigned > 1.0E-6) : (kVerSigned < -1.0E-6);
                 if (verticalRisk && verFactor > 0.0 && Double.isFinite(verFactor)) {
-                    minLimitSq = Math.min(minLimitSq, verFactor / Math.abs(kVerSigned));
+                    double limSq = verFactor / Math.abs(kVerSigned);
+                    if (limSq < minLimitSq) {
+                        minLimitSq = limSq;
+                        minLimitDist = traveledSoFar + sampleOffset;
+                    }
                 }
             }
 
             remaining -= scanDist;
+            traveledSoFar += scanDist;
             if (remaining <= 0.0) {
                 break;
             }
@@ -187,6 +201,9 @@ public abstract class PhysicsBogeyAxleMixin {
             }
         }
 
-        return Double.isFinite(minLimitSq) ? Math.sqrt(minLimitSq) : -1.0;
+        if (!Double.isFinite(minLimitSq)) {
+            return new double[]{-1.0, -1.0};
+        }
+        return new double[]{Math.sqrt(minLimitSq), minLimitDist};
     }
 }

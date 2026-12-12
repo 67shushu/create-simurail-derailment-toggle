@@ -32,12 +32,15 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 @Mod(value = SimurailDerailToggle.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SimurailDerailToggle.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler {
+    private record HudLine(Component text, int accentColor) {}
+
     private static ModContainer modContainerRef;
 
     private static boolean clientDerailEnabled = false;
@@ -51,7 +54,17 @@ public class ClientHandler {
     private static boolean warningProtected = false;
     private static float telemetrySpeedMps = 0.0f;
     private static float telemetryAheadLimitMps = -1.0f;
+    private static float telemetryAheadCurveDist = -1.0f;
+    private static float telemetryWorldDist = 999.0f;
+    private static float telemetryDiscontinuityDist = -1.0f;
+    private static float telemetryRedSignalDist = -1.0f;
+    private static float telemetryStationDist = -1.0f;
+    private static String telemetryStationName = "";
     private static long telemetryUpdatedMs = 0L;
+
+    private static float hudAlpha = 0.0f;
+    private static long lastRenderFrameMs = 0L;
+    private static List<HudLine> lastRenderedLines = List.of();
 
     public static final KeyMapping TOGGLE_KEY = new KeyMapping(
             "key.simurail_derail_toggle.toggle",
@@ -108,6 +121,12 @@ public class ClientHandler {
             warningProtected = payload.protectedInfinite();
             telemetrySpeedMps = payload.speedMps();
             telemetryAheadLimitMps = payload.aheadLimitMps();
+            telemetryAheadCurveDist = payload.aheadCurveDist();
+            telemetryWorldDist = payload.worldDistMeters();
+            telemetryDiscontinuityDist = payload.discontinuityDist();
+            telemetryRedSignalDist = payload.redSignalDist();
+            telemetryStationDist = payload.stationDist();
+            telemetryStationName = payload.stationName() != null ? payload.stationName() : "";
             telemetryUpdatedMs = payload.active() ? System.currentTimeMillis() : 0L;
         });
     }
@@ -146,60 +165,121 @@ public class ClientHandler {
 
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
-        if (!telemetryActive) {
-            return;
-        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen != null) {
+            lastRenderFrameMs = System.currentTimeMillis();
             return;
         }
-        if (System.currentTimeMillis() - telemetryUpdatedMs > 1200L) {
+
+        long now = System.currentTimeMillis();
+        float dt = lastRenderFrameMs == 0L ? 0.016f : Math.min(0.1f, Math.max(0.0f, (now - lastRenderFrameMs) / 1000.0f));
+        lastRenderFrameMs = now;
+
+        if (telemetryActive && now - telemetryUpdatedMs > 1200L) {
             telemetryActive = false;
             warningRatioPercent = 0;
-            return;
         }
 
-        GuiGraphics graphics = event.getGuiGraphics();
-        int sw = graphics.guiWidth();
-        int sh = graphics.guiHeight();
+        boolean riding = mc.player.isPassenger();
+        boolean withinRange = riding || telemetryWorldDist <= ClientConfig.DASHBOARD_PROXIMITY_RANGE.get();
+        boolean movingOrRiding = riding || (!ClientConfig.DASHBOARD_ONLY_WHEN_RIDING.get() && telemetrySpeedMps >= 0.45f);
+        boolean activeVisible = telemetryActive && withinRange && movingOrRiding;
 
-        // 1. 极简驾驶 HUD 仪表（实时车速 + 前方弯道限速）
-        if (ClientConfig.DASHBOARD_HUD_ENABLED.get()) {
-            boolean riding = mc.player.isPassenger();
-            boolean shouldShow = riding || (!ClientConfig.DASHBOARD_ONLY_WHEN_RIDING.get() && telemetrySpeedMps >= 0.25f);
-            if (shouldShow) {
-                renderDashboardHud(graphics, mc, sw, sh);
+        List<HudLine> currentLines = List.of();
+        if (activeVisible) {
+            List<HudLine> built = new ArrayList<>(4);
+            if (ClientConfig.DASHBOARD_HUD_ENABLED.get()) {
+                built.add(buildDashboardLine(telemetrySpeedMps, telemetryAheadLimitMps, telemetryAheadCurveDist));
+            }
+            if (ClientConfig.PROBE_HUD_ENABLED.get()) {
+                int maxDist = computeClientProbeMaxDist(telemetrySpeedMps);
+                HudLine dangerProbe = buildDangerProbeLine(maxDist, telemetryDiscontinuityDist, telemetryRedSignalDist);
+                if (dangerProbe != null) {
+                    built.add(dangerProbe);
+                }
+                HudLine stationProbe = buildStationProbeLine(maxDist, telemetryStationDist, telemetryStationName);
+                if (stationProbe != null) {
+                    built.add(stationProbe);
+                }
+            }
+            if (ClientConfig.CURVE_WARNING_ENABLED.get() && warningRatioPercent > 0) {
+                HudLine curveLine = buildCurveWarningLine(warningRatioPercent, warningProtected);
+                if (curveLine != null) {
+                    built.add(curveLine);
+                }
+            }
+            currentLines = built;
+        }
+
+        if (!currentLines.isEmpty()) {
+            lastRenderedLines = currentLines;
+            hudAlpha = Math.min(1.0f, hudAlpha + dt * 6.5f);
+        } else {
+            hudAlpha = Math.max(0.0f, hudAlpha - dt * 2.4f);
+            if (hudAlpha < 0.05f) {
+                hudAlpha = 0.0f;
+                lastRenderedLines = List.of();
+                return;
             }
         }
 
-        // 2. 弯道超速预警条
-        if (ClientConfig.CURVE_WARNING_ENABLED.get() && warningRatioPercent > 0) {
-            renderCurveWarningHud(graphics, mc, sw, sh);
+        if (!lastRenderedLines.isEmpty() && hudAlpha >= 0.05f) {
+            GuiGraphics graphics = event.getGuiGraphics();
+            renderHudStack(graphics, mc, graphics.guiWidth(), graphics.guiHeight(), lastRenderedLines, hudAlpha);
         }
     }
 
-    private static void renderDashboardHud(GuiGraphics graphics, Minecraft mc, int sw, int sh) {
+    private static int computeClientProbeMaxDist(float speedMps) {
+        int base = ClientConfig.PROBE_DISTANCE_LIMIT.get();
+        if (!ClientConfig.PROBE_SPEED_SCALING.get()) {
+            return base;
+        }
+        return (int) Math.max(base, SimurailDerailToggle.computeDynamicScanRange(speedMps));
+    }
+
+    public static void renderPreviewHud(GuiGraphics graphics, int sw, int sh) {
+        Minecraft mc = Minecraft.getInstance();
+        List<HudLine> sample = new ArrayList<>(3);
+        sample.add(buildDashboardLine(45.0f, 20.0f, 185.0f));
+        sample.add(new HudLine(
+                Component.translatable("hud.simurail_derail_toggle.station", "Central", 380)
+                        .withStyle(ChatFormatting.AQUA),
+                0xAA38BDF8
+        ));
+        sample.add(new HudLine(
+                Component.translatable("hud.simurail_derail_toggle.caution", 86)
+                        .withStyle(ChatFormatting.GOLD),
+                0xCCF59E0B
+        ));
+        renderHudStack(graphics, mc, sw, sh, sample, 1.0f);
+    }
+
+    private static HudLine buildDashboardLine(float speedMps, float aheadLimitMps, float aheadCurveDist) {
         boolean kmh = ClientConfig.SPEED_UNIT.get() == ClientConfig.SpeedUnit.KM_H;
-        String speedStr = formatSpeed(telemetrySpeedMps, kmh);
+        String speedStr = formatSpeed(speedMps, kmh);
 
         boolean protectedInf = !clientDerailEnabled && clientTolerancePercent <= 0;
         Component limitPart;
         int accentColor;
+        boolean hasDist = aheadCurveDist >= 6.0f;
+        int curveMeters = Math.max(0, Math.round(aheadCurveDist));
 
-        if (telemetryAheadLimitMps <= 0.0f) {
+        if (aheadLimitMps <= 0.0f) {
             limitPart = Component.translatable("hud.simurail_derail_toggle.dash_straight")
                     .withStyle(ChatFormatting.GREEN);
             accentColor = 0xAA22C55E;
         } else if (protectedInf) {
-            String rawStr = formatSpeed(telemetryAheadLimitMps, kmh);
-            limitPart = Component.translatable("hud.simurail_derail_toggle.dash_limit_protected", rawStr)
+            String rawStr = formatSpeed(aheadLimitMps, kmh);
+            limitPart = (hasDist
+                    ? Component.translatable("hud.simurail_derail_toggle.dash_limit_protected_dist", rawStr, curveMeters)
+                    : Component.translatable("hud.simurail_derail_toggle.dash_limit_protected", rawStr))
                     .withStyle(ChatFormatting.AQUA);
             accentColor = 0xAA38BDF8;
         } else {
             double scale = clientDerailEnabled ? 1.0 : (clientTolerancePercent / 100.0);
-            double effectiveLimit = telemetryAheadLimitMps * scale;
+            double effectiveLimit = aheadLimitMps * scale;
             String limStr = formatSpeed((float) effectiveLimit, kmh);
-            double ratio = effectiveLimit > 0.01 ? (telemetrySpeedMps / effectiveLimit) : 0.0;
+            double ratio = effectiveLimit > 0.01 ? (speedMps / effectiveLimit) : 0.0;
             ChatFormatting color;
             if (ratio >= 0.95) {
                 color = ChatFormatting.RED;
@@ -211,7 +291,9 @@ public class ClientHandler {
                 color = ChatFormatting.GREEN;
                 accentColor = 0xAA22C55E;
             }
-            limitPart = Component.translatable("hud.simurail_derail_toggle.dash_limit", limStr)
+            limitPart = (hasDist
+                    ? Component.translatable("hud.simurail_derail_toggle.dash_limit_dist", limStr, curveMeters)
+                    : Component.translatable("hud.simurail_derail_toggle.dash_limit", limStr))
                     .withStyle(color);
         }
 
@@ -219,53 +301,139 @@ public class ClientHandler {
                 .withStyle(ChatFormatting.WHITE)
                 .append(Component.literal("  │  ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(limitPart);
-
-        int textW = mc.font.width(line);
-        int boxW = textW + 14;
-        int x = (sw - boxW) / 2;
-        int y = sh - 54;
-
-        graphics.fill(x, y, x + boxW, y + 14, 0x99000000);
-        graphics.fill(x, y, x + 2, y + 14, accentColor);
-        graphics.fill(x + boxW - 2, y, x + boxW, y + 14, accentColor);
-        graphics.drawString(mc.font, line, x + 7, y + 3, 0xFFFFFF, true);
+        return new HudLine(line, accentColor);
     }
 
-    private static void renderCurveWarningHud(GuiGraphics graphics, Minecraft mc, int sw, int sh) {
-        Component text;
-        int borderColor;
-        if (warningProtected) {
-            if (!ClientConfig.WARN_WHEN_PROTECTED.get() || warningRatioPercent < 100) {
-                return;
+    private static HudLine buildDangerProbeLine(int maxDist, float discontinuityDist, float redSignalDist) {
+        boolean hasDisc = discontinuityDist >= 0.0f && discontinuityDist <= maxDist;
+        boolean hasRed = redSignalDist >= 0.0f && redSignalDist <= maxDist;
+        if (!hasDisc && !hasRed) {
+            return null;
+        }
+        if (hasDisc && (!hasRed || discontinuityDist <= redSignalDist)) {
+            int m = Math.max(0, Math.round(discontinuityDist));
+            return new HudLine(
+                    Component.translatable("hud.simurail_derail_toggle.discontinuity", m)
+                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+                    0xCCEF4444
+            );
+        }
+        int m = Math.max(0, Math.round(redSignalDist));
+        return new HudLine(
+                Component.translatable("hud.simurail_derail_toggle.red_signal", m)
+                        .withStyle(ChatFormatting.RED),
+                0xCCEF4444
+        );
+    }
+
+    private static HudLine buildStationProbeLine(int maxDist, float stationDist, String stationName) {
+        if (stationDist < 0.0f || stationDist > maxDist) {
+            return null;
+        }
+        int m = Math.max(0, Math.round(stationDist));
+        if (stationName != null && !stationName.isEmpty()) {
+            return new HudLine(
+                    Component.translatable("hud.simurail_derail_toggle.station", stationName, m)
+                            .withStyle(ChatFormatting.AQUA),
+                    0xAA38BDF8
+            );
+        }
+        return new HudLine(
+                Component.translatable("hud.simurail_derail_toggle.station_unnamed", m)
+                        .withStyle(ChatFormatting.AQUA),
+                0xAA38BDF8
+        );
+    }
+
+    private static HudLine buildCurveWarningLine(int ratio, boolean isProtected) {
+        if (isProtected) {
+            if (!ClientConfig.WARN_WHEN_PROTECTED.get() || ratio < 100) {
+                return null;
             }
-            text = Component.translatable("hud.simurail_derail_toggle.protected", warningRatioPercent)
-                    .withStyle(ChatFormatting.AQUA);
-            borderColor = 0xAA38BDF8;
-        } else {
-            int threshold = ClientConfig.WARNING_THRESHOLD_PERCENT.get();
-            if (warningRatioPercent < threshold) {
-                return;
-            }
-            if (warningRatioPercent >= 95) {
-                text = Component.translatable("hud.simurail_derail_toggle.danger", warningRatioPercent)
-                        .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
-                borderColor = 0xCCEF4444;
-            } else {
-                text = Component.translatable("hud.simurail_derail_toggle.caution", warningRatioPercent)
-                        .withStyle(ChatFormatting.GOLD);
-                borderColor = 0xCCF59E0B;
-            }
+            return new HudLine(
+                    Component.translatable("hud.simurail_derail_toggle.protected", ratio)
+                            .withStyle(ChatFormatting.AQUA),
+                    0xAA38BDF8
+            );
+        }
+        int threshold = ClientConfig.WARNING_THRESHOLD_PERCENT.get();
+        if (ratio < threshold) {
+            return null;
+        }
+        if (ratio >= 95) {
+            return new HudLine(
+                    Component.translatable("hud.simurail_derail_toggle.danger", ratio)
+                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+                    0xCCEF4444
+            );
+        }
+        return new HudLine(
+                Component.translatable("hud.simurail_derail_toggle.caution", ratio)
+                        .withStyle(ChatFormatting.GOLD),
+                0xCCF59E0B
+        );
+    }
+
+    private static void renderHudStack(GuiGraphics graphics, Minecraft mc, int sw, int sh, List<HudLine> lines, float alpha) {
+        ClientConfig.HudAnchor anchor = ClientConfig.DASHBOARD_ANCHOR.get();
+        int offsetX = ClientConfig.DASHBOARD_OFFSET_X.get();
+        int offsetY = ClientConfig.DASHBOARD_OFFSET_Y.get();
+        int rowH = 14;
+        int rowStep = 17;
+
+        boolean stackDown = anchor == ClientConfig.HudAnchor.TOP_CENTER
+                || anchor == ClientConfig.HudAnchor.TOP_LEFT
+                || anchor == ClientConfig.HudAnchor.TOP_RIGHT;
+
+        int baseY = switch (anchor) {
+            case TOP_CENTER, TOP_LEFT, TOP_RIGHT -> 10;
+            case BOTTOM_LEFT, BOTTOM_RIGHT -> sh - 24;
+            case BOTTOM_CENTER -> sh - 54;
+        };
+
+        int maxBoxW = 0;
+        for (HudLine hl : lines) {
+            maxBoxW = Math.max(maxBoxW, mc.font.width(hl.text()) + 14);
         }
 
-        int textW = mc.font.width(text);
-        int boxW = textW + 14;
-        int x = (sw - boxW) / 2;
-        int y = sh - 72;
+        int baseAnchorX = switch (anchor) {
+            case TOP_LEFT, BOTTOM_LEFT -> 10;
+            case TOP_RIGHT, BOTTOM_RIGHT -> Math.max(10, sw - maxBoxW - 10);
+            case TOP_CENTER, BOTTOM_CENTER -> (sw - maxBoxW) / 2;
+        };
 
-        graphics.fill(x, y, x + boxW, y + 14, 0x99000000);
-        graphics.fill(x, y, x + 2, y + 14, borderColor);
-        graphics.fill(x + boxW - 2, y, x + boxW, y + 14, borderColor);
-        graphics.drawString(mc.font, text, x + 7, y + 3, 0xFFFFFF, true);
+        int groupX = Mth.clamp(baseAnchorX + offsetX, 4, Math.max(4, sw - maxBoxW - 4));
+        int minY = stackDown ? 4 : 4 + (lines.size() - 1) * rowStep;
+        int maxY = stackDown ? Math.max(minY, sh - rowH - 4 - (lines.size() - 1) * rowStep) : Math.max(minY, sh - rowH - 4);
+        int anchorY = Mth.clamp(baseY + offsetY, minY, maxY);
+
+        int bgColor = applyAlpha(0x99000000, alpha);
+        int textAlphaBits = Math.max(8, Math.min(255, Math.round(alpha * 255.0f))) << 24;
+        int textColor = textAlphaBits | 0x00FFFFFF;
+
+        for (int i = 0; i < lines.size(); i++) {
+            HudLine hl = lines.get(i);
+            int textW = mc.font.width(hl.text());
+            int boxW = textW + 14;
+            int x = switch (anchor) {
+                case TOP_LEFT, BOTTOM_LEFT -> groupX;
+                case TOP_RIGHT, BOTTOM_RIGHT -> groupX + (maxBoxW - boxW);
+                case TOP_CENTER, BOTTOM_CENTER -> groupX + (maxBoxW - boxW) / 2;
+            };
+            int y = stackDown ? (anchorY + i * rowStep) : (anchorY - i * rowStep);
+
+            int accent = applyAlpha(hl.accentColor(), alpha);
+            graphics.fill(x, y, x + boxW, y + rowH, bgColor);
+            graphics.fill(x, y, x + 2, y + rowH, accent);
+            graphics.fill(x + boxW - 2, y, x + boxW, y + rowH, accent);
+            graphics.drawString(mc.font, hl.text(), x + 7, y + 3, textColor, true);
+        }
+    }
+
+    private static int applyAlpha(int argb, float alpha) {
+        int a = (argb >>> 24) & 0xFF;
+        int scaled = Math.max(0, Math.min(255, Math.round(a * alpha)));
+        return (scaled << 24) | (argb & 0x00FFFFFF);
     }
 
     private static String formatSpeed(float mps, boolean kmh) {

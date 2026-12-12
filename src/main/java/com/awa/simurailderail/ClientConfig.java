@@ -22,6 +22,15 @@ public class ClientConfig {
         M_S
     }
 
+    public enum HudAnchor {
+        BOTTOM_CENTER,
+        TOP_CENTER,
+        TOP_LEFT,
+        TOP_RIGHT,
+        BOTTOM_LEFT,
+        BOTTOM_RIGHT
+    }
+
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<ButtonAnchor> BUTTON_ANCHOR;
     public static final ModConfigSpec.IntValue BUTTON_OFFSET_X;
@@ -31,6 +40,14 @@ public class ClientConfig {
     public static final ModConfigSpec.BooleanValue DASHBOARD_HUD_ENABLED;
     public static final ModConfigSpec.EnumValue<SpeedUnit> SPEED_UNIT;
     public static final ModConfigSpec.BooleanValue DASHBOARD_ONLY_WHEN_RIDING;
+    public static final ModConfigSpec.IntValue DASHBOARD_PROXIMITY_RANGE;
+    public static final ModConfigSpec.EnumValue<HudAnchor> DASHBOARD_ANCHOR;
+    public static final ModConfigSpec.IntValue DASHBOARD_OFFSET_X;
+    public static final ModConfigSpec.IntValue DASHBOARD_OFFSET_Y;
+
+    public static final ModConfigSpec.BooleanValue PROBE_HUD_ENABLED;
+    public static final ModConfigSpec.BooleanValue PROBE_SPEED_SCALING;
+    public static final ModConfigSpec.IntValue PROBE_DISTANCE_LIMIT;
 
     public static final ModConfigSpec.BooleanValue CURVE_WARNING_ENABLED;
     public static final ModConfigSpec.IntValue WARNING_THRESHOLD_PERCENT;
@@ -71,6 +88,34 @@ public class ClientConfig {
                 .comment("Only show the minimal driving HUD while riding an entity/train seat.")
                 .translation("config.simurail_derail_toggle.dashboard_only_when_riding")
                 .define("dashboardOnlyWhenRiding", false);
+        DASHBOARD_PROXIMITY_RANGE = builder
+                .comment("Fade out the HUD once you walk farther than this many blocks from the train (4-32).")
+                .translation("config.simurail_derail_toggle.dashboard_proximity_range")
+                .defineInRange("dashboardProximityRange", 12, 4, 32);
+        DASHBOARD_ANCHOR = builder
+                .comment("Docking anchor for the minimal driving HUD and alerts.")
+                .translation("config.simurail_derail_toggle.dashboard_anchor")
+                .defineEnum("dashboardAnchor", HudAnchor.BOTTOM_CENTER);
+        DASHBOARD_OFFSET_X = builder
+                .comment("Horizontal pixel offset for the driving HUD (-600 to 600).")
+                .translation("config.simurail_derail_toggle.dashboard_offset_x")
+                .defineInRange("dashboardOffsetX", 0, -600, 600);
+        DASHBOARD_OFFSET_Y = builder
+                .comment("Vertical pixel offset for the driving HUD (-600 to 600).")
+                .translation("config.simurail_derail_toggle.dashboard_offset_y")
+                .defineInRange("dashboardOffsetY", 0, -600, 600);
+        PROBE_HUD_ENABLED = builder
+                .comment("Show upcoming track discontinuity, red signal, and next station distance on the driving HUD.")
+                .translation("config.simurail_derail_toggle.probe_hud_enabled")
+                .define("probeHudEnabled", true);
+        PROBE_SPEED_SCALING = builder
+                .comment("Automatically extend station/signal/curve preview distance by train speed tiers (up to 900m at high speed).")
+                .translation("config.simurail_derail_toggle.probe_speed_scaling")
+                .define("probeSpeedScaling", true);
+        PROBE_DISTANCE_LIMIT = builder
+                .comment("Minimum ahead probe display range in blocks when at low speed (30-400).")
+                .translation("config.simurail_derail_toggle.probe_distance_limit")
+                .defineInRange("probeDistanceLimit", 120, 30, 400);
         builder.pop();
 
         builder.push("curve_warning");
