@@ -1,20 +1,29 @@
 package com.awa.simurailderail;
 
+import com.awa.simurailderail.autopilot.AutopilotController;
 import com.awa.simurailderail.mixin.PhysicsBogeyBlockEntityAccessor;
+import com.awa.simurailderail.registry.ModRegistry;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyAxle;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyGroup;
 import com.crystaelix.simurail.extension.SignalEdgeGroupExtension;
+import com.mojang.logging.LogUtils;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.graph.TrackEdge;
 import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNode;
+import com.simibubi.create.content.trains.schedule.ScheduleItem;
 import com.simibubi.create.content.trains.signal.SignalBoundary;
 import com.simibubi.create.content.trains.signal.SignalEdgeGroup;
 import com.simibubi.create.content.trains.signal.TrackEdgePoint;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -23,10 +32,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -34,6 +47,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -41,6 +55,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Vector3dc;
+import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -50,17 +67,22 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod(SimurailDerailToggle.MOD_ID)
 public class SimurailDerailToggle {
     public static final String MOD_ID = "simurail_derail_toggle";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final int ACTION_TOGGLE_DERAIL = 0;
     public static final int ACTION_HOTKEY_TOGGLE_DERAIL = 1;
     public static final int ACTION_CYCLE_TOLERANCE = 2;
     public static final int ACTION_CYCLE_ADHESION = 3;
+    public static final int ACTION_TOGGLE_AUTOPILOT = 4;
+    public static final int ACTION_CYCLE_AUTOPILOT_SPEED = 5;
+    public static final int ACTION_TOGGLE_AUTOPILOT_FORCELOAD = 6;
 
     private static final int[] TOLERANCE_PRESETS = {0, 200, 300, 500};
     private static final int[] ADHESION_PRESETS = {100, 200, 300, 500, 0};
+    private static final int[] CRUISE_KMH_PRESETS = {60, 90, 120, 200, 0};
 
-    private static final double RIDING_SEARCH_RANGE_SQ = 48.0 * 48.0;
-    private static final double WALKING_NEAR_RANGE_SQ = 18.0 * 18.0;
+    private static final double RIDING_SEARCH_RANGE_SQ = 12.0 * 12.0;
+    private static final double WALKING_NEAR_RANGE_SQ = 10.0 * 10.0;
     private static final long BOGEY_SAMPLE_TTL_MS = 600L;
 
     /**
@@ -70,6 +92,11 @@ public class SimurailDerailToggle {
     public static volatile boolean speedDerailmentEnabled = false;
     public static volatile int derailTolerancePercent = 0;
     public static volatile int adhesionPercent = 100;
+    public static volatile boolean autopilotEnabled = true;
+    public static volatile int autopilotCruiseKmh = 120;
+    public static volatile boolean autopilotForceLoad = true;
+
+    public record TelemetrySnapshot(float aheadLimitMps, float aheadCurveDist) {}
 
     private record BogeyTelemetrySample(int ratioPercent, boolean protectedInfinite, float speedMps,
                                         float aheadLimitMps, float aheadCurveDist, long timestampMs) {}
@@ -79,7 +106,8 @@ public class SimurailDerailToggle {
     private record SentTelemetry(int ratioPercent, boolean protectedInfinite, float speedMps,
                                  float aheadLimitMps, float aheadCurveDist, float worldDistMeters,
                                  float discontinuityDist, float redSignalDist, float stationDist,
-                                 String stationName, long timestampMs) {}
+                                 String stationName, boolean apActive, int apPhase, String apStation,
+                                 float apDist, int apWaitSec, boolean apOverheat, long timestampMs) {}
 
     private static final Map<PhysicsBogeyBlockEntity, BogeyTelemetrySample> ACTIVE_TELEMETRY = new ConcurrentHashMap<>();
     private static final Map<UUID, SentTelemetry> LAST_SENT_TELEMETRY = new ConcurrentHashMap<>();
@@ -115,14 +143,60 @@ public class SimurailDerailToggle {
                     })
             );
 
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_AUTOPILOT_ENABLED =
+            GameRules.register(
+                    "simurailAutopilotEnabled",
+                    GameRules.Category.MISC,
+                    GameRules.BooleanValue.create(true, (server, value) -> {
+                        autopilotEnabled = value.get();
+                        syncToAll();
+                    })
+            );
+
+    public static final GameRules.Key<GameRules.IntegerValue> RULE_AUTOPILOT_CRUISE_KMH =
+            GameRules.register(
+                    "simurailAutopilotCruiseKmh",
+                    GameRules.Category.MISC,
+                    GameRules.IntegerValue.create(120, (server, value) -> {
+                        autopilotCruiseKmh = Math.max(0, value.get());
+                        syncToAll();
+                    })
+            );
+
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_AUTOPILOT_FORCELOAD =
+            GameRules.register(
+                    "simurailAutopilotForceLoad",
+                    GameRules.Category.MISC,
+                    GameRules.BooleanValue.create(true, (server, value) -> {
+                        autopilotForceLoad = value.get();
+                        syncToAll();
+                    })
+            );
+
     public SimurailDerailToggle(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        ModRegistry.register(modEventBus);
         modEventBus.addListener(this::registerPayloads);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onServerStopping);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
+        NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
+    }
+
+    public static boolean isAutopilotEnabled(@Nullable ServerLevel level) {
+        return level != null ? level.getGameRules().getBoolean(RULE_AUTOPILOT_ENABLED) : autopilotEnabled;
+    }
+
+    public static int getAutopilotCruiseKmh(@Nullable ServerLevel level) {
+        return level != null ? Math.max(0, level.getGameRules().getInt(RULE_AUTOPILOT_CRUISE_KMH)) : autopilotCruiseKmh;
+    }
+
+    @Nullable
+    public static TelemetrySnapshot getTelemetrySnapshot(PhysicsBogeyBlockEntity bogey) {
+        BogeyTelemetrySample s = ACTIVE_TELEMETRY.get(bogey);
+        return s != null ? new TelemetrySnapshot(s.aheadLimitMps(), s.aheadCurveDist()) : null;
     }
 
     /**
@@ -130,17 +204,17 @@ public class SimurailDerailToggle {
      * 确保哪怕 300+ km/h 高速也有约 8~12 秒的充裕提示时间。
      */
     public static double computeDynamicScanRange(double speedMps) {
-        if (speedMps >= 85.0) {
-            return 900.0;
+        if (speedMps >= 75.0) {
+            return 1050.0;
         }
-        if (speedMps >= 55.0) {
-            return 640.0;
+        if (speedMps >= 50.0) {
+            return 800.0;
         }
         if (speedMps >= 30.0) {
-            return 420.0;
+            return 480.0;
         }
         if (speedMps >= 15.0) {
-            return 240.0;
+            return 260.0;
         }
         return 120.0;
     }
@@ -156,7 +230,10 @@ public class SimurailDerailToggle {
         PacketDistributor.sendToAllPlayers(new SyncDerailPayload(
                 speedDerailmentEnabled,
                 derailTolerancePercent,
-                adhesionPercent
+                adhesionPercent,
+                autopilotEnabled,
+                autopilotCruiseKmh,
+                autopilotForceLoad
         ));
     }
 
@@ -177,6 +254,11 @@ public class SimurailDerailToggle {
                 TrainTelemetryPayload.STREAM_CODEC,
                 ClientHandler::handleTelemetryOnClient
         );
+        registrar.playToClient(
+                OverheatAlertPayload.TYPE,
+                OverheatAlertPayload.STREAM_CODEC,
+                ClientHandler::handleOverheatOnClient
+        );
     }
 
     private void onServerStarted(ServerStartedEvent event) {
@@ -185,6 +267,9 @@ public class SimurailDerailToggle {
         speedDerailmentEnabled = rules.getBoolean(RULE_SPEED_DERAILMENT);
         derailTolerancePercent = Math.max(0, rules.getInt(RULE_DERAIL_TOLERANCE));
         adhesionPercent = Math.max(0, rules.getInt(RULE_ADHESION_PERCENT));
+        autopilotEnabled = rules.getBoolean(RULE_AUTOPILOT_ENABLED);
+        autopilotCruiseKmh = Math.max(0, rules.getInt(RULE_AUTOPILOT_CRUISE_KMH));
+        autopilotForceLoad = rules.getBoolean(RULE_AUTOPILOT_FORCELOAD);
         ACTIVE_TELEMETRY.clear();
         LAST_SENT_TELEMETRY.clear();
     }
@@ -200,10 +285,16 @@ public class SimurailDerailToggle {
             speedDerailmentEnabled = rules.getBoolean(RULE_SPEED_DERAILMENT);
             derailTolerancePercent = Math.max(0, rules.getInt(RULE_DERAIL_TOLERANCE));
             adhesionPercent = Math.max(0, rules.getInt(RULE_ADHESION_PERCENT));
+            autopilotEnabled = rules.getBoolean(RULE_AUTOPILOT_ENABLED);
+            autopilotCruiseKmh = Math.max(0, rules.getInt(RULE_AUTOPILOT_CRUISE_KMH));
+            autopilotForceLoad = rules.getBoolean(RULE_AUTOPILOT_FORCELOAD);
             PacketDistributor.sendToPlayer(player, new SyncDerailPayload(
                     speedDerailmentEnabled,
                     derailTolerancePercent,
-                    adhesionPercent
+                    adhesionPercent,
+                    autopilotEnabled,
+                    autopilotCruiseKmh,
+                    autopilotForceLoad
             ));
         }
     }
@@ -212,7 +303,24 @@ public class SimurailDerailToggle {
         LAST_SENT_TELEMETRY.remove(event.getEntity().getUUID());
     }
 
+    private void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        Level level = event.getLevel();
+        if (level.isClientSide()) return;
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof ScheduleItem)) return;
+        BlockState state = level.getBlockState(event.getPos());
+        if (state.getBlock() instanceof BlazeBurnerBlock || state.getBlock() instanceof LitBlazeBurnerBlock) {
+            if (AutopilotController.tryBindScheduleViaBlaze(event.getEntity(), level, event.getPos(), stack)) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.CONSUME);
+            }
+        }
+    }
+
     private void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        AutopilotController.tick(server);
+
         if (++serverTickCounter % 4 != 0) {
             return;
         }
@@ -228,7 +336,6 @@ public class SimurailDerailToggle {
             }
         }
 
-        MinecraftServer server = event.getServer();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             boolean passenger = player.isPassenger();
             double maxRangeSq = passenger ? RIDING_SEARCH_RANGE_SQ : WALKING_NEAR_RANGE_SQ;
@@ -243,32 +350,105 @@ public class SimurailDerailToggle {
 
             if (!ACTIVE_TELEMETRY.isEmpty()) {
                 Vec3 playerPos = player.position();
-                for (Map.Entry<PhysicsBogeyBlockEntity, BogeyTelemetrySample> entry : ACTIVE_TELEMETRY.entrySet()) {
-                    PhysicsBogeyBlockEntity bogey = entry.getKey();
-                    Level bogeyLevel = ((BlockEntity) (Object) bogey).getLevel();
-                    if (bogeyLevel == null || !bogeyLevel.dimension().equals(player.level().dimension())) {
-                        continue;
+                SubLevel playerSub = Sable.HELPER.getTrackingOrVehicleSubLevel(player);
+                PhysicsBogeyGroup lockedGroup = null;
+                SubLevel lockedSub = null;
+                PhysicsBogeyBlockEntity closestBogeyFallback = null;
+                boolean onPlayerTrain = false;
+
+                if (playerSub != null) {
+                    for (PhysicsBogeyBlockEntity bogey : ACTIVE_TELEMETRY.keySet()) {
+                        Level bLvl = ((BlockEntity) (Object) bogey).getLevel();
+                        if (bLvl == null || !bLvl.dimension().equals(player.level().dimension())) {
+                            continue;
+                        }
+                        SubLevel bSub = Sable.HELPER.getContaining((BlockEntity) (Object) bogey);
+                        if (bSub == playerSub) {
+                            lockedSub = bSub;
+                            lockedGroup = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getGroup();
+                            onPlayerTrain = true;
+                            break;
+                        }
                     }
-                    Vector3dc localCenter = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getLocalCenter();
-                    Vec3 worldCenter = Sable.HELPER.projectOutOfSubLevel(
-                            bogeyLevel,
-                            new Vec3(localCenter.x(), localCenter.y(), localCenter.z())
-                    );
-                    double distSq = worldCenter.distanceToSqr(playerPos);
-                    if (distSq <= maxRangeSq) {
-                        BogeyTelemetrySample s = entry.getValue();
-                        boolean better = bestBogey == null
-                                || s.ratioPercent() > bestRatio
-                                || (s.ratioPercent() == bestRatio && s.speedMps() > bestSpeed + 0.1f)
-                                || (s.ratioPercent() == bestRatio && Math.abs(s.speedMps() - bestSpeed) <= 0.1f && distSq < bestDistSq);
-                        if (better) {
-                            bestBogey = bogey;
-                            bestRatio = s.ratioPercent();
-                            bestProtected = s.protectedInfinite();
-                            bestSpeed = s.speedMps();
-                            bestAheadLimit = s.aheadLimitMps();
-                            bestAheadCurveDist = s.aheadCurveDist();
-                            bestDistSq = distSq;
+                } else {
+                    var playerBox = player.getBoundingBox().inflate(0.35, 0.85, 0.35);
+                    for (PhysicsBogeyBlockEntity bogey : ACTIVE_TELEMETRY.keySet()) {
+                        Level bLvl = ((BlockEntity) (Object) bogey).getLevel();
+                        if (bLvl == null || !bLvl.dimension().equals(player.level().dimension())) {
+                            continue;
+                        }
+                        SubLevel bSub = Sable.HELPER.getContaining((BlockEntity) (Object) bogey);
+                        if (bSub instanceof ServerSubLevel sub) {
+                            BoundingBox3dc box = sub.boundingBox();
+                            if (box != null && box.intersects(playerBox)) {
+                                lockedSub = bSub;
+                                lockedGroup = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getGroup();
+                                onPlayerTrain = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // When standing outside trains, lock strictly to the single closest train within range
+                if (!onPlayerTrain) {
+                    double closestDistSq = maxRangeSq;
+                    for (PhysicsBogeyBlockEntity bogey : ACTIVE_TELEMETRY.keySet()) {
+                        Level bLvl = ((BlockEntity) (Object) bogey).getLevel();
+                        if (bLvl == null || !bLvl.dimension().equals(player.level().dimension())) {
+                            continue;
+                        }
+                        Vector3dc localCenter = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getLocalCenter();
+                        Vec3 worldCenter = Sable.HELPER.projectOutOfSubLevel(
+                                bLvl,
+                                new Vec3(localCenter.x(), localCenter.y(), localCenter.z())
+                        );
+                        double distSq = worldCenter.distanceToSqr(playerPos);
+                        if (distSq <= closestDistSq) {
+                            closestDistSq = distSq;
+                            closestBogeyFallback = bogey;
+                            lockedSub = Sable.HELPER.getContaining((BlockEntity) (Object) bogey);
+                            lockedGroup = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getGroup();
+                        }
+                    }
+                }
+
+                if (onPlayerTrain || closestBogeyFallback != null) {
+                    for (Map.Entry<PhysicsBogeyBlockEntity, BogeyTelemetrySample> entry : ACTIVE_TELEMETRY.entrySet()) {
+                        PhysicsBogeyBlockEntity bogey = entry.getKey();
+                        Level bogeyLevel = ((BlockEntity) (Object) bogey).getLevel();
+                        if (bogeyLevel == null || !bogeyLevel.dimension().equals(player.level().dimension())) {
+                            continue;
+                        }
+                        PhysicsBogeyGroup bGroup = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getGroup();
+                        SubLevel bSub = Sable.HELPER.getContaining((BlockEntity) (Object) bogey);
+                        boolean sameTrain = (lockedGroup != null)
+                                ? (bGroup == lockedGroup)
+                                : (lockedSub != null ? (bSub == lockedSub) : (bogey == closestBogeyFallback));
+                        if (!sameTrain) {
+                            continue;
+                        }
+                        Vector3dc localCenter = ((PhysicsBogeyBlockEntityAccessor) (Object) bogey).simurailDerailToggle$getLocalCenter();
+                        Vec3 worldCenter = Sable.HELPER.projectOutOfSubLevel(
+                                bogeyLevel,
+                                new Vec3(localCenter.x(), localCenter.y(), localCenter.z())
+                        );
+                        double distSq = worldCenter.distanceToSqr(playerPos);
+                        if (onPlayerTrain || distSq <= maxRangeSq) {
+                            BogeyTelemetrySample s = entry.getValue();
+                            boolean better = bestBogey == null
+                                    || s.ratioPercent() > bestRatio
+                                    || (s.ratioPercent() == bestRatio && s.speedMps() > bestSpeed + 0.1f)
+                                    || (s.ratioPercent() == bestRatio && Math.abs(s.speedMps() - bestSpeed) <= 0.1f && distSq < bestDistSq);
+                            if (better) {
+                                bestBogey = bogey;
+                                bestRatio = s.ratioPercent();
+                                bestProtected = s.protectedInfinite();
+                                bestSpeed = s.speedMps();
+                                bestAheadLimit = s.aheadLimitMps();
+                                bestAheadCurveDist = s.aheadCurveDist();
+                                bestDistSq = distSq;
+                            }
                         }
                     }
                 }
@@ -280,6 +460,7 @@ public class SimurailDerailToggle {
                 float worldDist = (float) Math.sqrt(bestDistSq);
                 double scanDist = computeDynamicScanRange(bestSpeed);
                 AheadProbeResult ahead = scanAheadTrack(bestBogey, scanDist);
+                AutopilotController.AutopilotHudState ap = AutopilotController.getHudStateForBogey(bestBogey);
                 boolean changed = prev == null
                         || prev.ratioPercent() != bestRatio
                         || prev.protectedInfinite() != bestProtected
@@ -291,20 +472,29 @@ public class SimurailDerailToggle {
                         || Math.abs(prev.redSignalDist() - ahead.redSignalDist()) >= 0.5f
                         || Math.abs(prev.stationDist() - ahead.stationDist()) >= 0.5f
                         || !prev.stationName().equals(ahead.stationName())
+                        || prev.apActive() != ap.active()
+                        || prev.apPhase() != ap.phaseId()
+                        || !prev.apStation().equals(ap.targetStation())
+                        || Math.abs(prev.apDist() - ap.distanceMeters()) >= 1.0f
+                        || prev.apWaitSec() != ap.waitSeconds()
+                        || prev.apOverheat() != ap.overheated()
                         || now - prev.timestampMs() >= 400L;
                 if (changed) {
                     PacketDistributor.sendToPlayer(player, new TrainTelemetryPayload(
                             true, bestRatio, bestProtected, bestSpeed, bestAheadLimit, bestAheadCurveDist, worldDist,
-                            ahead.discontinuityDist(), ahead.redSignalDist(), ahead.stationDist(), ahead.stationName()
+                            ahead.discontinuityDist(), ahead.redSignalDist(), ahead.stationDist(), ahead.stationName(),
+                            ap.active(), ap.phaseId(), ap.targetStation(), ap.distanceMeters(), ap.waitSeconds(), ap.overheated()
                     ));
                     LAST_SENT_TELEMETRY.put(uuid, new SentTelemetry(
                             bestRatio, bestProtected, bestSpeed, bestAheadLimit, bestAheadCurveDist, worldDist,
-                            ahead.discontinuityDist(), ahead.redSignalDist(), ahead.stationDist(), ahead.stationName(), now
+                            ahead.discontinuityDist(), ahead.redSignalDist(), ahead.stationDist(), ahead.stationName(),
+                            ap.active(), ap.phaseId(), ap.targetStation(), ap.distanceMeters(), ap.waitSeconds(), ap.overheated(), now
                     ));
                 }
             } else if (prev != null) {
                 PacketDistributor.sendToPlayer(player, new TrainTelemetryPayload(
-                        false, 0, false, 0.0f, -1.0f, -1.0f, 999.0f, -1.0f, -1.0f, -1.0f, ""
+                        false, 0, false, 0.0f, -1.0f, -1.0f, 999.0f, -1.0f, -1.0f, -1.0f, "",
+                        false, 0, "", -1.0f, 0, false
                 ));
                 LAST_SENT_TELEMETRY.remove(uuid);
             }
@@ -398,6 +588,9 @@ public class SimurailDerailToggle {
             GameRules.BooleanValue boolRule = rules.getRule(RULE_SPEED_DERAILMENT);
             GameRules.IntegerValue tolRule = rules.getRule(RULE_DERAIL_TOLERANCE);
             GameRules.IntegerValue adhesionRule = rules.getRule(RULE_ADHESION_PERCENT);
+            GameRules.BooleanValue apEnabledRule = rules.getRule(RULE_AUTOPILOT_ENABLED);
+            GameRules.IntegerValue apSpeedRule = rules.getRule(RULE_AUTOPILOT_CRUISE_KMH);
+            GameRules.BooleanValue apForceLoadRule = rules.getRule(RULE_AUTOPILOT_FORCELOAD);
 
             switch (payload.action()) {
                 case ACTION_CYCLE_TOLERANCE -> {
@@ -436,6 +629,35 @@ public class SimurailDerailToggle {
                                 formatMultiplier(nextAdhesion)
                         ), false);
                     }
+                }
+                case ACTION_TOGGLE_AUTOPILOT -> {
+                    boolean nextAp = !apEnabledRule.get();
+                    apEnabledRule.set(nextAp, server);
+                    autopilotEnabled = nextAp;
+                    syncToAll();
+                    player.displayClientMessage(Component.translatable(
+                            nextAp ? "message.simurail_derail_toggle.autopilot_on" : "message.simurail_derail_toggle.autopilot_off"
+                    ), false);
+                }
+                case ACTION_CYCLE_AUTOPILOT_SPEED -> {
+                    int nextKmh = nextPreset(Math.max(0, apSpeedRule.get()), CRUISE_KMH_PRESETS);
+                    apSpeedRule.set(nextKmh, server);
+                    autopilotCruiseKmh = nextKmh;
+                    syncToAll();
+                    if (nextKmh <= 0) {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.autopilot_speed_full"), false);
+                    } else {
+                        player.displayClientMessage(Component.translatable("message.simurail_derail_toggle.autopilot_speed_limit", nextKmh), false);
+                    }
+                }
+                case ACTION_TOGGLE_AUTOPILOT_FORCELOAD -> {
+                    boolean nextFl = !apForceLoadRule.get();
+                    apForceLoadRule.set(nextFl, server);
+                    autopilotForceLoad = nextFl;
+                    syncToAll();
+                    player.displayClientMessage(Component.translatable(
+                            nextFl ? "message.simurail_derail_toggle.autopilot_forceload_on" : "message.simurail_derail_toggle.autopilot_forceload_off"
+                    ), false);
                 }
                 default -> {
                     boolean next = !boolRule.get();
@@ -479,7 +701,8 @@ public class SimurailDerailToggle {
         }
     }
 
-    public record SyncDerailPayload(boolean enabled, int tolerancePercent, int adhesionPercent) implements CustomPacketPayload {
+    public record SyncDerailPayload(boolean enabled, int tolerancePercent, int adhesionPercent,
+                                    boolean autopilotEnabled, int autopilotCruiseKmh, boolean autopilotForceLoad) implements CustomPacketPayload {
         public static final Type<SyncDerailPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "sync_derail"));
         public static final StreamCodec<ByteBuf, SyncDerailPayload> STREAM_CODEC =
@@ -487,6 +710,9 @@ public class SimurailDerailToggle {
                         ByteBufCodecs.BOOL, SyncDerailPayload::enabled,
                         ByteBufCodecs.VAR_INT, SyncDerailPayload::tolerancePercent,
                         ByteBufCodecs.VAR_INT, SyncDerailPayload::adhesionPercent,
+                        ByteBufCodecs.BOOL, SyncDerailPayload::autopilotEnabled,
+                        ByteBufCodecs.VAR_INT, SyncDerailPayload::autopilotCruiseKmh,
+                        ByteBufCodecs.BOOL, SyncDerailPayload::autopilotForceLoad,
                         SyncDerailPayload::new
                 );
 
@@ -499,7 +725,9 @@ public class SimurailDerailToggle {
     public record TrainTelemetryPayload(boolean active, int ratioPercent, boolean protectedInfinite,
                                         float speedMps, float aheadLimitMps, float aheadCurveDist, float worldDistMeters,
                                         float discontinuityDist, float redSignalDist,
-                                        float stationDist, String stationName) implements CustomPacketPayload {
+                                        float stationDist, String stationName,
+                                        boolean apActive, int apPhase, String apStation,
+                                        float apDist, int apWaitSec, boolean apOverheat) implements CustomPacketPayload {
         public static final Type<TrainTelemetryPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "train_telemetry"));
         public static final StreamCodec<FriendlyByteBuf, TrainTelemetryPayload> STREAM_CODEC = StreamCodec.of(
@@ -515,6 +743,12 @@ public class SimurailDerailToggle {
                     buf.writeFloat(val.redSignalDist());
                     buf.writeFloat(val.stationDist());
                     buf.writeUtf(val.stationName() != null ? val.stationName() : "", 128);
+                    buf.writeBoolean(val.apActive());
+                    buf.writeVarInt(val.apPhase());
+                    buf.writeUtf(val.apStation() != null ? val.apStation() : "", 128);
+                    buf.writeFloat(val.apDist());
+                    buf.writeVarInt(val.apWaitSec());
+                    buf.writeBoolean(val.apOverheat());
                 },
                 buf -> new TrainTelemetryPayload(
                         buf.readBoolean(),
@@ -527,8 +761,29 @@ public class SimurailDerailToggle {
                         buf.readFloat(),
                         buf.readFloat(),
                         buf.readFloat(),
-                        buf.readUtf(128)
+                        buf.readUtf(128),
+                        buf.readBoolean(),
+                        buf.readVarInt(),
+                        buf.readUtf(128),
+                        buf.readFloat(),
+                        buf.readVarInt(),
+                        buf.readBoolean()
                 )
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record OverheatAlertPayload(boolean derailed, int speedKmh) implements CustomPacketPayload {
+        public static final Type<OverheatAlertPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "overheat_alert"));
+        public static final StreamCodec<ByteBuf, OverheatAlertPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, OverheatAlertPayload::derailed,
+                ByteBufCodecs.VAR_INT, OverheatAlertPayload::speedKmh,
+                OverheatAlertPayload::new
         );
 
         @Override

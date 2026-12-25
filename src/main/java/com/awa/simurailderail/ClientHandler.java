@@ -1,6 +1,8 @@
 package com.awa.simurailderail;
 
+import com.awa.simurailderail.block.AutopilotConsoleBlockEntity.Phase;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.ryanhcode.sable.Sable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -9,11 +11,14 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,6 +51,9 @@ public class ClientHandler {
     private static boolean clientDerailEnabled = false;
     private static int clientTolerancePercent = 0;
     private static int clientAdhesionPercent = 100;
+    private static boolean clientAutopilotEnabled = true;
+    private static int clientAutopilotCruiseKmh = 120;
+    private static boolean clientAutopilotForceLoad = true;
 
     private static Button activePauseButton = null;
 
@@ -60,11 +68,22 @@ public class ClientHandler {
     private static float telemetryRedSignalDist = -1.0f;
     private static float telemetryStationDist = -1.0f;
     private static String telemetryStationName = "";
+    private static boolean telemetryApActive = false;
+    private static int telemetryApPhase = 0;
+    private static String telemetryApStation = "";
+    private static float telemetryApDist = -1.0f;
+    private static int telemetryApWaitSec = 0;
+    private static boolean telemetryApOverheat = false;
     private static long telemetryUpdatedMs = 0L;
 
     private static float hudAlpha = 0.0f;
     private static long lastRenderFrameMs = 0L;
     private static List<HudLine> lastRenderedLines = List.of();
+
+    private static final SystemToast.SystemToastId OVERHEAT_TOAST_ID = new SystemToast.SystemToastId(4500L);
+    private static long overheatPopupUntilMs = 0L;
+    private static boolean overheatPopupDerailed = false;
+    private static int overheatPopupSpeedKmh = 0;
 
     public static final KeyMapping TOGGLE_KEY = new KeyMapping(
             "key.simurail_derail_toggle.toggle",
@@ -95,6 +114,18 @@ public class ClientHandler {
         return clientAdhesionPercent;
     }
 
+    public static boolean isClientAutopilotEnabled() {
+        return clientAutopilotEnabled;
+    }
+
+    public static int getClientAutopilotCruiseKmh() {
+        return clientAutopilotCruiseKmh;
+    }
+
+    public static boolean isClientAutopilotForceLoad() {
+        return clientAutopilotForceLoad;
+    }
+
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_KEY);
     }
@@ -104,6 +135,9 @@ public class ClientHandler {
             clientDerailEnabled = payload.enabled();
             clientTolerancePercent = payload.tolerancePercent();
             clientAdhesionPercent = payload.adhesionPercent();
+            clientAutopilotEnabled = payload.autopilotEnabled();
+            clientAutopilotCruiseKmh = payload.autopilotCruiseKmh();
+            clientAutopilotForceLoad = payload.autopilotForceLoad();
 
             if (activePauseButton != null) {
                 applyTooltip(activePauseButton);
@@ -127,7 +161,44 @@ public class ClientHandler {
             telemetryRedSignalDist = payload.redSignalDist();
             telemetryStationDist = payload.stationDist();
             telemetryStationName = payload.stationName() != null ? payload.stationName() : "";
+            telemetryApActive = payload.apActive();
+            telemetryApPhase = payload.apPhase();
+            telemetryApStation = payload.apStation() != null ? payload.apStation() : "";
+            telemetryApDist = payload.apDist();
+            telemetryApWaitSec = payload.apWaitSec();
+            telemetryApOverheat = payload.apOverheat();
             telemetryUpdatedMs = payload.active() ? System.currentTimeMillis() : 0L;
+        });
+    }
+
+    public static void handleOverheatOnClient(SimurailDerailToggle.OverheatAlertPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            overheatPopupDerailed = payload.derailed();
+            overheatPopupSpeedKmh = payload.speedKmh();
+            overheatPopupUntilMs = System.currentTimeMillis() + (payload.derailed() ? 5000L : 3500L);
+
+            Component title = Component.translatable(
+                    payload.derailed()
+                            ? "toast.simurail_derail_toggle.overheat_derail.title"
+                            : "toast.simurail_derail_toggle.overheat_warn.title"
+            ).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+            Component desc = Component.translatable(
+                    payload.derailed()
+                            ? "toast.simurail_derail_toggle.overheat_derail.desc"
+                            : "toast.simurail_derail_toggle.overheat_warn.desc",
+                    payload.speedKmh()
+            ).withStyle(ChatFormatting.YELLOW);
+
+            SystemToast.addOrUpdate(mc.getToasts(), OVERHEAT_TOAST_ID, title, desc);
+
+            if (mc.player != null) {
+                mc.player.playSound(
+                        payload.derailed() ? SoundEvents.ANVIL_LAND : SoundEvents.FIRE_EXTINGUISH,
+                        0.75f,
+                        payload.derailed() ? 0.7f : 1.15f
+                );
+            }
         });
     }
 
@@ -141,7 +212,18 @@ public class ClientHandler {
         }
         if (telemetryActive && System.currentTimeMillis() - telemetryUpdatedMs > 1200L) {
             telemetryActive = false;
+            telemetryApActive = false;
             warningRatioPercent = 0;
+        }
+    }
+
+    private static boolean startupBetaNoticeShown = false;
+
+    @SubscribeEvent
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        if (!startupBetaNoticeShown && event.getNewScreen() instanceof TitleScreen titleScreen) {
+            startupBetaNoticeShown = true;
+            event.setNewScreen(new BetaWelcomeScreen(titleScreen));
         }
     }
 
@@ -172,24 +254,32 @@ public class ClientHandler {
         }
 
         long now = System.currentTimeMillis();
+        if (now < overheatPopupUntilMs) {
+            renderOverheatPopupBanner(event.getGuiGraphics(), mc, now);
+        }
         float dt = lastRenderFrameMs == 0L ? 0.016f : Math.min(0.1f, Math.max(0.0f, (now - lastRenderFrameMs) / 1000.0f));
         lastRenderFrameMs = now;
 
         if (telemetryActive && now - telemetryUpdatedMs > 1200L) {
             telemetryActive = false;
+            telemetryApActive = false;
             warningRatioPercent = 0;
         }
 
         boolean riding = mc.player.isPassenger();
-        boolean withinRange = riding || telemetryWorldDist <= ClientConfig.DASHBOARD_PROXIMITY_RANGE.get();
-        boolean movingOrRiding = riding || (!ClientConfig.DASHBOARD_ONLY_WHEN_RIDING.get() && telemetrySpeedMps >= 0.45f);
+        boolean onSubLevel = Sable.HELPER.getTrackingOrVehicleSubLevel(mc.player) != null;
+        boolean withinRange = riding || onSubLevel || telemetryWorldDist <= ClientConfig.DASHBOARD_PROXIMITY_RANGE.get();
+        boolean movingOrRiding = riding || (!ClientConfig.DASHBOARD_ONLY_WHEN_RIDING.get() && (telemetrySpeedMps >= 0.45f || telemetryApActive));
         boolean activeVisible = telemetryActive && withinRange && movingOrRiding;
 
         List<HudLine> currentLines = List.of();
         if (activeVisible) {
-            List<HudLine> built = new ArrayList<>(4);
+            List<HudLine> built = new ArrayList<>(5);
             if (ClientConfig.DASHBOARD_HUD_ENABLED.get()) {
                 built.add(buildDashboardLine(telemetrySpeedMps, telemetryAheadLimitMps, telemetryAheadCurveDist));
+                if (telemetryApActive) {
+                    built.add(buildAutopilotLine(telemetryApPhase, telemetryApStation, telemetryApDist, telemetryApWaitSec, telemetryApOverheat));
+                }
             }
             if (ClientConfig.PROBE_HUD_ENABLED.get()) {
                 int maxDist = computeClientProbeMaxDist(telemetrySpeedMps);
@@ -239,8 +329,9 @@ public class ClientHandler {
 
     public static void renderPreviewHud(GuiGraphics graphics, int sw, int sh) {
         Minecraft mc = Minecraft.getInstance();
-        List<HudLine> sample = new ArrayList<>(3);
+        List<HudLine> sample = new ArrayList<>(4);
         sample.add(buildDashboardLine(45.0f, 20.0f, 185.0f));
+        sample.add(buildAutopilotLine(Phase.CRUISING.id, "Central", 185.0f, 0, false));
         sample.add(new HudLine(
                 Component.translatable("hud.simurail_derail_toggle.station", "Central", 380)
                         .withStyle(ChatFormatting.AQUA),
@@ -252,6 +343,96 @@ public class ClientHandler {
                 0xCCF59E0B
         ));
         renderHudStack(graphics, mc, sw, sh, sample, 1.0f);
+    }
+
+    private static HudLine buildAutopilotLine(int phaseId, String station, float distMeters, int waitSec, boolean overheated) {
+        Phase phase = Phase.byId(phaseId);
+        ChatFormatting phaseStyle;
+        int accentColor;
+        Component statusComp;
+
+        if (overheated || phase == Phase.OVERHEAT) {
+            phaseStyle = ChatFormatting.GOLD;
+            accentColor = 0xCCF97316;
+            statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.overheat")
+                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+        } else {
+            switch (phase) {
+                case CURVE_SLOW -> {
+                    phaseStyle = ChatFormatting.GOLD;
+                    accentColor = 0xCCF59E0B;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.curve").withStyle(phaseStyle);
+                }
+                case APPROACHING -> {
+                    phaseStyle = ChatFormatting.AQUA;
+                    accentColor = 0xAA38BDF8;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.approaching").withStyle(phaseStyle);
+                }
+                case RED_SIGNAL -> {
+                    phaseStyle = ChatFormatting.RED;
+                    accentColor = 0xCCEF4444;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.red_signal").withStyle(phaseStyle);
+                }
+                case DOCKED -> {
+                    phaseStyle = ChatFormatting.GREEN;
+                    accentColor = 0xAA22C55E;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.docked", Math.max(0, waitSec)).withStyle(phaseStyle);
+                }
+                case EMERGENCY_BRAKE -> {
+                    phaseStyle = ChatFormatting.RED;
+                    accentColor = 0xCCEF4444;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.emergency").withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+                }
+                case PAUSED_MANUAL -> {
+                    phaseStyle = ChatFormatting.GRAY;
+                    accentColor = 0x9994A3B8;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.paused").withStyle(phaseStyle);
+                }
+                case NO_DRIVER -> {
+                    phaseStyle = ChatFormatting.YELLOW;
+                    accentColor = 0xCCF59E0B;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.no_driver").withStyle(phaseStyle);
+                }
+                case NO_PATH -> {
+                    phaseStyle = ChatFormatting.LIGHT_PURPLE;
+                    accentColor = 0xAAC084FC;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.no_path").withStyle(phaseStyle);
+                }
+                case DISABLED -> {
+                    phaseStyle = ChatFormatting.DARK_GRAY;
+                    accentColor = 0x8864748B;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.disabled").withStyle(phaseStyle);
+                }
+                case NO_POWER -> {
+                    phaseStyle = ChatFormatting.YELLOW;
+                    accentColor = 0xCCF59E0B;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.no_power").withStyle(phaseStyle);
+                }
+                case OBSTACLE -> {
+                    phaseStyle = ChatFormatting.GOLD;
+                    accentColor = 0xCCF97316;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.obstacle").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+                }
+                default -> {
+                    phaseStyle = ChatFormatting.GREEN;
+                    accentColor = 0xAA10B981;
+                    statusComp = Component.translatable("hud.simurail_derail_toggle.ap_phase.cruising").withStyle(phaseStyle);
+                }
+            }
+        }
+
+        String stLabel = (station != null && !station.isEmpty()) ? station : "?";
+        MutableComponent line = Component.translatable("hud.simurail_derail_toggle.ap_prefix")
+                .withStyle(ChatFormatting.AQUA);
+        if (distMeters >= 0.0f) {
+            line.append(Component.literal(" -> [" + stLabel + "] (" + Math.round(distMeters) + "m) · ").withStyle(ChatFormatting.WHITE));
+        } else if (!stLabel.equals("?")) {
+            line.append(Component.literal(" -> [" + stLabel + "] · ").withStyle(ChatFormatting.WHITE));
+        } else {
+            line.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        line.append(statusComp);
+        return new HudLine(line, accentColor);
     }
 
     private static HudLine buildDashboardLine(float speedMps, float aheadLimitMps, float aheadCurveDist) {
@@ -434,6 +615,39 @@ public class ClientHandler {
         int a = (argb >>> 24) & 0xFF;
         int scaled = Math.max(0, Math.min(255, Math.round(a * alpha)));
         return (scaled << 24) | (argb & 0x00FFFFFF);
+    }
+
+    private static void renderOverheatPopupBanner(GuiGraphics graphics, Minecraft mc, long now) {
+        long rem = overheatPopupUntilMs - now;
+        float alpha = rem < 500L ? Math.max(0.05f, rem / 500.0f) : 1.0f;
+        boolean pulse = ((now / 180L) & 1L) == 0L;
+
+        Component title = Component.translatable(
+                overheatPopupDerailed
+                        ? "toast.simurail_derail_toggle.overheat_derail.title"
+                        : "toast.simurail_derail_toggle.overheat_warn.title"
+        ).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+        Component sub = Component.translatable(
+                overheatPopupDerailed
+                        ? "toast.simurail_derail_toggle.overheat_derail.desc"
+                        : "toast.simurail_derail_toggle.overheat_warn.desc",
+                overheatPopupSpeedKmh
+        ).withStyle(ChatFormatting.GOLD);
+
+        int sw = graphics.guiWidth();
+        int boxW = Math.max(210, Math.max(mc.font.width(title), mc.font.width(sub)) + 28);
+        int boxH = 34;
+        int x = (sw - boxW) / 2;
+        int y = 26;
+
+        int bg = applyAlpha(0xD0160606, alpha);
+        int border = applyAlpha(pulse ? 0xFFEF4444 : 0xFFF97316, alpha);
+        int titleCol = applyAlpha(0xFFFFFFFF, alpha);
+
+        graphics.fill(x - 2, y - 2, x + boxW + 2, y + boxH + 2, border);
+        graphics.fill(x, y, x + boxW, y + boxH, bg);
+        graphics.drawCenteredString(mc.font, title, sw / 2, y + 6, titleCol);
+        graphics.drawCenteredString(mc.font, sub, sw / 2, y + 19, titleCol);
     }
 
     private static String formatSpeed(float mps, boolean kmh) {

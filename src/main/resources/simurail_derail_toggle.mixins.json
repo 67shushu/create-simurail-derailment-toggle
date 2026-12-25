@@ -6,7 +6,14 @@
   "mixins": [
     "TrackTypeEntryMixin",
     "PhysicsBogeyAxleMixin",
-    "PhysicsBogeyBlockEntityAccessor"
+    "PhysicsBogeyAxleAccessor",
+    "PhysicsBogeyBlockEntityAccessor",
+    "PhysicsBogeyBlockEntityMixin"
+  ],
+  "client": [
+    "BlazeBurnerBlockEntityMixin",
+    "BlazeBurnerRendererMixin",
+    "BlazeBurnerVisualMixin"
   ],
   "injectors": {
     "defaultRequire": 1

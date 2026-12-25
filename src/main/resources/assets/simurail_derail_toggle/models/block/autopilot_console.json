@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "simurail_derail_toggle:block/autopilot_console_top",
+    "bottom": "simurail_derail_toggle:block/autopilot_console_side",
+    "front": "simurail_derail_toggle:block/autopilot_console_front",
+    "side": "simurail_derail_toggle:block/autopilot_console_side"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "C": {
+      "item": "create:railway_casing"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "S": {
+      "item": "create:schedule"
+    }
+  },
+  "pattern": [
+    " B ",
+    "ECE",
+    "BSB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simurail_derail_toggle:autopilot_console"
+  }
+}

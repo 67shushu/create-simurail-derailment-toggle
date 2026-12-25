@@ -1,12 +1,17 @@
 package com.awa.simurailderail.mixin;
 
 import com.awa.simurailderail.SimurailDerailToggle;
+import com.awa.simurailderail.autopilot.AutopilotController;
 import com.crystaelix.simurail.api.math.Frame3d;
 import com.crystaelix.simurail.api.track.TrackSegment;
 import com.crystaelix.simurail.api.track.TrackTypeEntries;
 import com.crystaelix.simurail.api.track.TrackTypeEntry;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyAxle;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
+import com.simibubi.create.content.trains.entity.TravellingPoint;
+import com.simibubi.create.content.trains.graph.TrackEdge;
+import com.simibubi.create.content.trains.graph.TrackNode;
+import net.createmod.catnip.data.Couple;
 import net.minecraft.util.Mth;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Final;
@@ -15,7 +20,12 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.List;
+import java.util.Map;
 
 @Mixin(value = PhysicsBogeyAxle.class, remap = false)
 public abstract class PhysicsBogeyAxleMixin {
@@ -40,6 +50,69 @@ public abstract class PhysicsBogeyAxleMixin {
     @Shadow
     protected double kVertical;
 
+    @Shadow
+    protected abstract void removeJoint();
+
+    @Shadow
+    public abstract TravellingPoint.ITrackSelector steer(TravellingPoint tp);
+
+    @Inject(method = "navigate", at = @At("HEAD"), cancellable = true)
+    private void simurailDerailToggle$exactNavigate(
+            TravellingPoint tp,
+            List<Couple<TrackNode>> path,
+            CallbackInfoReturnable<TravellingPoint.ITrackSelector> cir
+    ) {
+        if (path == null || path.isEmpty()) {
+            cir.setReturnValue(this.steer(tp));
+            return;
+        }
+        cir.setReturnValue((graph, pair) -> {
+            boolean forward = pair.getFirst();
+            List<Map.Entry<TrackNode, TrackEdge>> exits = pair.getSecond();
+            if (exits.isEmpty()) {
+                return null;
+            }
+            if (exits.size() == 1) {
+                return exits.get(0);
+            }
+            TrackNode currentAt = forward ? tp.node2 : tp.node1;
+            TrackNode prevAt = forward ? tp.node1 : tp.node2;
+            // 1. Prefer exact sequential match: (prevAt -> currentAt) followed by (currentAt -> candidate)
+            for (int i = 0; i + 1 < path.size(); i++) {
+                Couple<TrackNode> curStep = path.get(i);
+                Couple<TrackNode> nxtStep = path.get(i + 1);
+                if (curStep.getFirst() == prevAt && curStep.getSecond() == currentAt && nxtStep.getFirst() == currentAt) {
+                    for (Map.Entry<TrackNode, TrackEdge> candidate : exits) {
+                        if (candidate.getKey() == nxtStep.getSecond()) {
+                            return candidate;
+                        }
+                    }
+                }
+            }
+            // 2. Match exact directed step starting at currentAt -> candidate (requires BOTH nodes to match, fixing Simurail's || bug)
+            for (Couple<TrackNode> step : path) {
+                if (step.getFirst() == currentAt) {
+                    for (Map.Entry<TrackNode, TrackEdge> candidate : exits) {
+                        if (candidate.getKey() == step.getSecond()) {
+                            return candidate;
+                        }
+                    }
+                }
+            }
+            // 3. Fallback: exact unordered endpoint pair (still requires both endpoints to match)
+            for (Couple<TrackNode> step : path) {
+                for (Map.Entry<TrackNode, TrackEdge> candidate : exits) {
+                    TrackEdge edge = candidate.getValue();
+                    if (edge != null && ((edge.node1 == step.getFirst() && edge.node2 == step.getSecond())
+                            || (edge.node1 == step.getSecond() && edge.node2 == step.getFirst()))) {
+                        return candidate;
+                    }
+                }
+            }
+            return this.steer(tp).apply(graph, pair);
+        });
+    }
+
     @Unique
     private int simurailDerailToggle$aheadScanCounter = 0;
 
@@ -48,6 +121,33 @@ public abstract class PhysicsBogeyAxleMixin {
 
     @Unique
     private double simurailDerailToggle$cachedAheadCurveDist = -1.0;
+
+    @Inject(method = "updateTrackForces", at = @At("HEAD"), cancellable = true)
+    private void simurailDerailToggle$onUpdateTrackForcesHead(CallbackInfo ci) {
+        if (this.bogey != null && AutopilotController.isOverheatDerailing(this.bogey)) {
+            this.removeJoint();
+            ci.cancel();
+        }
+    }
+
+    @Redirect(
+        method = "updateTrackForces",
+        at = @At(
+            value = "INVOKE",
+            target = "Lcom/crystaelix/simurail/content/bogey/PhysicsBogeyBlockEntity;getSpeed()F"
+        )
+    )
+    private float simurailDerailToggle$redirectBogeySpeed(PhysicsBogeyBlockEntity instance) {
+        return AutopilotController.resolveBogeyRpm(instance, instance.getSpeed());
+    }
+
+    @Inject(method = "updateLimits", at = @At("HEAD"), cancellable = true)
+    private void simurailDerailToggle$onUpdateLimitsHead(CallbackInfo ci) {
+        if (this.bogey != null && AutopilotController.isOverheatDerailing(this.bogey)) {
+            this.removeJoint();
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "updateLimits", at = @At("TAIL"))
     private void simurailDerailToggle$recordTelemetry(CallbackInfo ci) {

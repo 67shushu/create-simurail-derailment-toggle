@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,active=false": {
+      "model": "simurail_derail_toggle:block/autopilot_console"
+    },
+    "facing=south,active=false": {
+      "model": "simurail_derail_toggle:block/autopilot_console",
+      "y": 180
+    },
+    "facing=west,active=false": {
+      "model": "simurail_derail_toggle:block/autopilot_console",
+      "y": 270
+    },
+    "facing=east,active=false": {
+      "model": "simurail_derail_toggle:block/autopilot_console",
+      "y": 90
+    },
+    "facing=north,active=true": {
+      "model": "simurail_derail_toggle:block/autopilot_console_active"
+    },
+    "facing=south,active=true": {
+      "model": "simurail_derail_toggle:block/autopilot_console_active",
+      "y": 180
+    },
+    "facing=west,active=true": {
+      "model": "simurail_derail_toggle:block/autopilot_console_active",
+      "y": 270
+    },
+    "facing=east,active=true": {
+      "model": "simurail_derail_toggle:block/autopilot_console_active",
+      "y": 90
+    }
+  }
+}
